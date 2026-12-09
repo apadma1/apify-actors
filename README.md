@@ -11,7 +11,7 @@ Each Actor turns a public website or API into clean, structured data (JSON, CSV,
 
 | Actor | What it does | Store |
 | --- | --- | --- |
-| [Career Site Jobs Scraper](actors/career-site-jobs-scraper) | Open jobs from company career sites on Workday, Greenhouse, Lever, Ashby, SmartRecruiters and Workable — normalized fields, salary ranges, ATS auto-detection and a "new jobs only" monitor mode. | TBD (not yet published) |
+| [Career Site Jobs Scraper](actors/career-site-jobs-scraper) | Open jobs from company career sites on Workday, Greenhouse, Lever, Ashby, SmartRecruiters and Workable — normalized fields, salary ranges, ATS auto-detection and a "new jobs only" monitor mode. | Uploaded to Apify as [anishp2008/career-site-jobs-scraper](https://console.apify.com/actors/LKy6LGPBpC5QcW8gj); Store listing pending (private until payout details are added) |
 
 ## Tech stack
 

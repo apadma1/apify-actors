@@ -54,3 +54,12 @@ Rejected: Product Hunt (Cloudflare challenge, HTTP 403), Yelp/G2/Indeed (heavy b
   - Monitor mode: a second run returned only jobs not seen before (e.g. Figma 0 new / 10 already seen).
 - **Proposed pricing:** $1.50 per 1,000 jobs (FREE/BRONZE), $1.20 (SILVER), $1.00 (GOLD); Actor start $0.00005.
 - **Next:** publish to the Apify Store and add the Store link here.
+
+## 2026-12-09 — PR merged, uploaded to Apify, platform tests
+
+- PR #3 (Actor #1) merged into `main`; CI green.
+- Apify username set to `anishp2008`. Pushed with the Apify CLI: Actor `anishp2008/career-site-jobs-scraper` ([console](https://console.apify.com/actors/LKy6LGPBpC5QcW8gj)), build 1.0.1 **succeeded**.
+- **Platform run 1** (6 career sites, 10 jobs each, descriptions on, 256 MB): SUCCEEDED, 59 jobs (greenhouse 10, ashby 10, lever 10, workday 10, smartrecruiters 10, workable 9), all with descriptions; ~59 s; 0.0041 compute units, ~$0.0007 platform usage.
+- **Platform run 2** (the prefilled Store-test input: Airbnb + OpenAI, 20 jobs each): SUCCEEDED in ~3 s, ~$0.0001 — well inside Apify's 5-minute daily-test limit.
+- Store metadata set via API (SEO title/description, categories, example input). **Pay-per-event pricing could not be set via API**: Apify requires payout/billing details first (`cannot-monetize-without-payout-billing-info`). The Actor is therefore still private; it will not be published free.
+- **Next (owner):** add payout billing details, set pricing from `actors/career-site-jobs-scraper/PRICING.md`, publish.
