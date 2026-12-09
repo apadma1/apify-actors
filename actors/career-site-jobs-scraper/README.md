@@ -11,33 +11,33 @@ There's no login, cookies or browser involved. The Actor reads the public job-bo
 - 💰 **Salary data where available.** You get the minimum, maximum, currency, interval and the original salary text.
 - 🧹 **Normalized output.** You get identical field names, ISO 8601 dates, a remote flag and a list of locations.
 - 🎯 **Built-in filters.** Filter by title keywords, excluded keywords, location, remote-only and "posted within N days".
-- 🔔 **Monitor mode.** With *Only new jobs* enabled, scheduled runs return only postings that are new since the previous run.
+- 🔔 **Monitor mode.** With _Only new jobs_ enabled, scheduled runs return only postings that are new since the previous run.
 - 🛡️ **Built for reliability.** It retries with backoff (including `Retry-After`), applies a polite per-site rate limit, supports optional Apify Proxy, isolates errors per site and writes a per-site **RUN_SUMMARY**.
 - 🤖 **Ready for automation and AI agents.** Input and output are fully described by schemas, and the Actor works from the Apify API, the SDKs, schedules, webhooks and MCP clients.
 
 ### 🎯 Use cases
 
-| Use case | How teams use the data |
-| --- | --- |
-| **Recruiting & staffing** | Track which target companies open new roles and in which departments, without visiting each career page. |
+| Use case                        | How teams use the data                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Recruiting & staffing**       | Track which target companies open new roles and in which departments, without visiting each career page.                        |
 | **Lead generation / B2B sales** | Hiring is a buying signal. A company opening several data-engineering roles may need data tools. Send new postings to your CRM. |
-| **Market & labor research** | Compare hiring volume, remote share, locations and published pay ranges across a set of companies. |
-| **Job alerts for job seekers** | Watch a list of companies and get only new postings that match keywords like "engineer" or "Remote". |
-| **Job boards & aggregators** | Fill a niche job board from employers' own ATS feeds. |
-| **AI agents & LLMs** | Plain-text descriptions and structured fields are ready for summarization, matching or enrichment. |
+| **Market & labor research**     | Compare hiring volume, remote share, locations and published pay ranges across a set of companies.                              |
+| **Job alerts for job seekers**  | Watch a list of companies and get only new postings that match keywords like "engineer" or "Remote".                            |
+| **Job boards & aggregators**    | Fill a niche job board from employers' own ATS feeds.                                                                           |
+| **AI agents & LLMs**            | Plain-text descriptions and structured fields are ready for summarization, matching or enrichment.                              |
 
 ### 🧩 Supported ATS platforms
 
-| ATS | Example input | Job description |
-| --- | --- | --- |
-| **Workday** | `https://salesforce.wd12.myworkdayjobs.com/External_Career_Site` (a locale such as `/en-US/` is fine) | 1 extra request per job |
-| **Greenhouse** | `https://boards.greenhouse.io/airbnb`, `https://job-boards.greenhouse.io/vercel` (EU boards supported) | Included in the list response |
-| **Lever** | `https://jobs.lever.co/palantir` (EU: `jobs.eu.lever.co`) | Included in the list response |
-| **Ashby** | `https://jobs.ashbyhq.com/openai` | Included in the list response |
-| **SmartRecruiters** | `https://careers.smartrecruiters.com/Ubisoft2` (the identifier is case-sensitive) | 1 extra request per job |
-| **Workable** | `https://apply.workable.com/huggingface` | Included in the list response |
-| **Company careers page** | `https://www.figma.com/careers/` | The ATS is detected automatically |
-| **Shorthand** | `greenhouse:airbnb`, `lever:palantir`, `workday:salesforce.wd12/External_Career_Site` | n/a |
+| ATS                      | Example input                                                                                          | Job description                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| **Workday**              | `https://salesforce.wd12.myworkdayjobs.com/External_Career_Site` (a locale such as `/en-US/` is fine)  | 1 extra request per job           |
+| **Greenhouse**           | `https://boards.greenhouse.io/airbnb`, `https://job-boards.greenhouse.io/vercel` (EU boards supported) | Included in the list response     |
+| **Lever**                | `https://jobs.lever.co/palantir` (EU: `jobs.eu.lever.co`)                                              | Included in the list response     |
+| **Ashby**                | `https://jobs.ashbyhq.com/openai`                                                                      | Included in the list response     |
+| **SmartRecruiters**      | `https://careers.smartrecruiters.com/Ubisoft2` (the identifier is case-sensitive)                      | 1 extra request per job           |
+| **Workable**             | `https://apply.workable.com/huggingface`                                                               | Included in the list response     |
+| **Company careers page** | `https://www.figma.com/careers/`                                                                       | The ATS is detected automatically |
+| **Shorthand**            | `greenhouse:airbnb`, `lever:palantir`, `workday:salesforce.wd12/External_Career_Site`                  | n/a                               |
 
 If a page doesn't use one of the supported systems (for example iCIMS, Taleo or Oracle), it's skipped with a clear warning in the run log and in `RUN_SUMMARY`. The other sites in the run still finish.
 
@@ -52,23 +52,23 @@ If a page doesn't use one of the supported systems (for example iCIMS, Taleo or 
 
 ### 📥 Input
 
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `careerSiteUrls` | array | *required* | Career-site URLs, job-board URLs or `ats:slug` shorthands. |
-| `keywords` | array | `[]` | Keep jobs whose title, department or team contains any of these words. On Workday they're also sent as the site's own search. |
-| `excludeKeywords` | array | `[]` | Drop jobs whose title contains any of these words. |
-| `locations` | array | `[]` | Keep jobs whose location, country or workplace type contains any of these strings. |
-| `remoteOnly` | boolean | `false` | Keep only remote jobs. |
-| `postedWithinDays` | integer | `0` | Keep jobs posted in the last N days. 0 turns the filter off. |
-| `maxJobsPerCompany` | integer | `200` | Maximum jobs per career site. 0 = no limit. |
-| `maxTotalJobs` | integer | `0` | Maximum jobs for the whole run. 0 = no limit. |
-| `includeDescription` | boolean | `true` | Add the full plain-text description. |
-| `includeDescriptionHtml` | boolean | `false` | Also add the original HTML in `descriptionHtml`. |
-| `onlyNewJobs` | boolean | `false` | **Monitor mode**: return only jobs not seen in earlier runs. |
-| `monitorId` | string | `""` | Optional name for separate "already seen" lists (per schedule or client). |
-| `maxConcurrency` | integer | `5` | Maximum parallel requests (1–20). |
-| `maxRequestsPerMinute` | integer | `120` | Polite per-site rate limit. |
-| `proxyConfiguration` | object | Apify Proxy off | Usually not needed. Enable it if a site rate-limits runs. |
+| Field                    | Type    | Default         | Description                                                                                                                   |
+| ------------------------ | ------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `careerSiteUrls`         | array   | _required_      | Career-site URLs, job-board URLs or `ats:slug` shorthands.                                                                    |
+| `keywords`               | array   | `[]`            | Keep jobs whose title, department or team contains any of these words. On Workday they're also sent as the site's own search. |
+| `excludeKeywords`        | array   | `[]`            | Drop jobs whose title contains any of these words.                                                                            |
+| `locations`              | array   | `[]`            | Keep jobs whose location, country or workplace type contains any of these strings.                                            |
+| `remoteOnly`             | boolean | `false`         | Keep only remote jobs.                                                                                                        |
+| `postedWithinDays`       | integer | `0`             | Keep jobs posted in the last N days. 0 turns the filter off.                                                                  |
+| `maxJobsPerCompany`      | integer | `200`           | Maximum jobs per career site. 0 = no limit.                                                                                   |
+| `maxTotalJobs`           | integer | `0`             | Maximum jobs for the whole run. 0 = no limit.                                                                                 |
+| `includeDescription`     | boolean | `true`          | Add the full plain-text description.                                                                                          |
+| `includeDescriptionHtml` | boolean | `false`         | Also add the original HTML in `descriptionHtml`.                                                                              |
+| `onlyNewJobs`            | boolean | `false`         | **Monitor mode**: return only jobs not seen in earlier runs.                                                                  |
+| `monitorId`              | string  | `""`            | Optional name for separate "already seen" lists (per schedule or client).                                                     |
+| `maxConcurrency`         | integer | `5`             | Maximum parallel requests (1–20).                                                                                             |
+| `maxRequestsPerMinute`   | integer | `120`           | Polite per-site rate limit.                                                                                                   |
+| `proxyConfiguration`     | object  | Apify Proxy off | Usually not needed. Enable it if a site rate-limits runs.                                                                     |
 
 #### Input example
 
@@ -132,24 +132,24 @@ This is a real result from a test run (Ashby / OpenAI). The description is short
 
 #### Output fields
 
-| Field | Description |
-| --- | --- |
-| `ats` | Source system: `workday`, `greenhouse`, `lever`, `ashby`, `smartrecruiters` or `workable`. |
-| `company`, `companySlug` | Company name and the board identifier. Lever and Ashby feeds don't include a display name, so the slug is used. |
-| `jobId`, `requisitionId` | Job ID and requisition number, when available. |
-| `title` | Job title. |
-| `department`, `team` | Department and team. |
-| `location`, `locations` | Primary location and all listed locations. |
-| `country` | Country (ISO code or name, depending on the ATS). |
-| `workplaceType`, `isRemote` | `remote`, `hybrid`, `onsite` or `null`, plus a boolean remote flag. |
-| `employmentType` | For example Full-time or Part-time. |
-| `postedAt`, `postedAtIsApproximate` | ISO 8601 posting date. The flag is `true` when only a relative Workday date ("Posted 3 Days Ago") was available. |
-| `updatedAt` | Last-updated date (Greenhouse). |
-| `salaryMin`, `salaryMax`, `salaryCurrency`, `salaryInterval`, `salaryText` | Salary range, when published. |
-| `jobUrl`, `applyUrl` | Public job page and application link. |
-| `description`, `descriptionHtml` | Full description as plain text, and optionally as HTML. |
-| `sourceUrl`, `scrapedAt` | The input URL that produced the job, and the scrape timestamp. |
-| `isNew` | Added only in monitor mode. |
+| Field                                                                      | Description                                                                                                      |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ats`                                                                      | Source system: `workday`, `greenhouse`, `lever`, `ashby`, `smartrecruiters` or `workable`.                       |
+| `company`, `companySlug`                                                   | Company name and the board identifier. Lever and Ashby feeds don't include a display name, so the slug is used.  |
+| `jobId`, `requisitionId`                                                   | Job ID and requisition number, when available.                                                                   |
+| `title`                                                                    | Job title.                                                                                                       |
+| `department`, `team`                                                       | Department and team.                                                                                             |
+| `location`, `locations`                                                    | Primary location and all listed locations.                                                                       |
+| `country`                                                                  | Country (ISO code or name, depending on the ATS).                                                                |
+| `workplaceType`, `isRemote`                                                | `remote`, `hybrid`, `onsite` or `null`, plus a boolean remote flag.                                              |
+| `employmentType`                                                           | For example Full-time or Part-time.                                                                              |
+| `postedAt`, `postedAtIsApproximate`                                        | ISO 8601 posting date. The flag is `true` when only a relative Workday date ("Posted 3 Days Ago") was available. |
+| `updatedAt`                                                                | Last-updated date (Greenhouse).                                                                                  |
+| `salaryMin`, `salaryMax`, `salaryCurrency`, `salaryInterval`, `salaryText` | Salary range, when published.                                                                                    |
+| `jobUrl`, `applyUrl`                                                       | Public job page and application link.                                                                            |
+| `description`, `descriptionHtml`                                           | Full description as plain text, and optionally as HTML.                                                          |
+| `sourceUrl`, `scrapedAt`                                                   | The input URL that produced the job, and the scrape timestamp.                                                   |
+| `isNew`                                                                    | Added only in monitor mode.                                                                                      |
 
 A per-site **RUN_SUMMARY** (status, job counts, skipped already-seen jobs, errors) is saved in the run's key-value store.
 
@@ -161,11 +161,11 @@ Turn on **Only new jobs** and schedule the Actor (for example daily). The Actor 
 
 This Actor is designed for **pay-per-event** pricing. You pay per **job saved** to the dataset, and failed or skipped sites produce no jobs.
 
-| Plan tier | Price per job | Price per 1,000 jobs |
-| --- | --- | --- |
-| Free / Bronze | $0.0015 | **$1.50** |
-| Silver | $0.0012 | **$1.20** |
-| Gold | $0.0010 | **$1.00** |
+| Plan tier     | Price per job | Price per 1,000 jobs |
+| ------------- | ------------- | -------------------- |
+| Free / Bronze | $0.0015       | **$1.50**            |
+| Silver        | $0.0012       | **$1.20**            |
+| Gold          | $0.0010       | **$1.00**            |
 
 In monitor mode, already-seen jobs aren't saved, so you aren't charged for them. If you set a **maximum cost per run**, the Actor stops cleanly when it reaches that limit. Check the **Pricing** tab on this page for the pricing currently in effect.
 
@@ -183,8 +183,8 @@ Everything on the Apify platform works with this Actor:
 ### 💡 Tips
 
 - **Large Workday boards:** Workday pages 20 jobs at a time and limits deep paging. Add **Title keywords**. They're sent as Workday's own search, which is faster and avoids the limit.
-- **Faster, cheaper runs:** turn off *Include full job description*. For Workday and SmartRecruiters this removes one extra request per job.
-- **Proxy:** usually unnecessary. If a site returns HTTP 429, lower *Max requests per minute* or enable Apify Proxy.
+- **Faster, cheaper runs:** turn off _Include full job description_. For Workday and SmartRecruiters this removes one extra request per job.
+- **Proxy:** usually unnecessary. If a site returns HTTP 429, lower _Max requests per minute_ or enable Apify Proxy.
 
 ### ❓ FAQ
 
@@ -207,7 +207,7 @@ Workday listings only say things like "Posted 3 Days Ago". With descriptions ena
 It may use an ATS that isn't supported yet. Paste the job-board URL directly, or open an issue and request the ATS.
 
 **What happens if one site fails?**
-The run continues with the other sites. The failure is recorded with its error message in `RUN_SUMMARY`, and the run only fails if *no* site could be scraped.
+The run continues with the other sites. The failure is recorded with its error message in `RUN_SUMMARY`, and the run only fails if _no_ site could be scraped.
 
 ### 🛠️ Support
 
