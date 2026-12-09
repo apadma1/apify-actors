@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Apify local storage
+storage/
+apify_storage/
+.apify/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs & OS / editor files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+coverage/
