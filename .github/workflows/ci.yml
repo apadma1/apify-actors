@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    name: Discover Actors
+    runs-on: ubuntu-latest
+    outputs:
+      actors: ${{ steps.list.outputs.actors }}
+      count: ${{ steps.list.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          actors=$(find actors -mindepth 2 -maxdepth 2 -name package.json -printf '%h\n' 2>/dev/null | xargs -r -n1 basename | sort | jq -R . | jq -cs .)
+          [ -z "$actors" ] && actors='[]'
+          echo "actors=$actors" >> "$GITHUB_OUTPUT"
+          echo "count=$(echo "$actors" | jq length)" >> "$GITHUB_OUTPUT"
+          echo "Found Actors: $actors"
+
+  repo-hygiene:
+    name: Repo hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for committed secrets
+        run: |
+          if grep -rInE --exclude-dir=.git --exclude-dir=node_modules 'apify_api_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' .; then
+            echo "::error::Possible secret committed"; exit 1
+          fi
+          echo "No secrets found"
+
+  actor:
+    name: ${{ matrix.actor }}
+    needs: discover
+    if: needs.discover.outputs.count != '0'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        actor: ${{ fromJson(needs.discover.outputs.actors) }}
+    defaults:
+      run:
+        working-directory: actors/${{ matrix.actor }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: actors/${{ matrix.actor }}/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
+      - name: Syntax check
+        run: for f in src/*.js; do node --check "$f"; done
+      - name: Unit tests
+        run: npm test
+      - name: Validate Actor schemas
+        run: npx --yes apify-cli@1 validate-schema
