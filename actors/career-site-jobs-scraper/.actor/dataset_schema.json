@@ -1,0 +1,213 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "ats": {
+                "type": "string",
+                "description": "Applicant tracking system: workday, greenhouse, lever, ashby, smartrecruiters, workable"
+            },
+            "company": {
+                "type": ["string", "null"]
+            },
+            "companySlug": {
+                "type": ["string", "null"]
+            },
+            "jobId": {
+                "type": ["string", "null"]
+            },
+            "requisitionId": {
+                "type": ["string", "null"]
+            },
+            "title": {
+                "type": ["string", "null"]
+            },
+            "department": {
+                "type": ["string", "null"]
+            },
+            "team": {
+                "type": ["string", "null"]
+            },
+            "location": {
+                "type": ["string", "null"]
+            },
+            "locations": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "country": {
+                "type": ["string", "null"]
+            },
+            "workplaceType": {
+                "type": ["string", "null"],
+                "description": "remote | hybrid | onsite | null"
+            },
+            "isRemote": {
+                "type": ["boolean", "null"]
+            },
+            "employmentType": {
+                "type": ["string", "null"]
+            },
+            "postedAt": {
+                "type": ["string", "null"],
+                "description": "ISO 8601"
+            },
+            "postedAtIsApproximate": {
+                "type": "boolean"
+            },
+            "updatedAt": {
+                "type": ["string", "null"]
+            },
+            "salaryMin": {
+                "type": ["number", "null"]
+            },
+            "salaryMax": {
+                "type": ["number", "null"]
+            },
+            "salaryCurrency": {
+                "type": ["string", "null"]
+            },
+            "salaryInterval": {
+                "type": ["string", "null"]
+            },
+            "salaryText": {
+                "type": ["string", "null"]
+            },
+            "jobUrl": {
+                "type": ["string", "null"]
+            },
+            "applyUrl": {
+                "type": ["string", "null"]
+            },
+            "description": {
+                "type": ["string", "null"]
+            },
+            "descriptionHtml": {
+                "type": ["string", "null"]
+            },
+            "sourceUrl": {
+                "type": ["string", "null"]
+            },
+            "scrapedAt": {
+                "type": "string"
+            },
+            "isNew": {
+                "type": "boolean"
+            }
+        },
+        "required": ["ats", "jobId", "title", "jobUrl"]
+    },
+    "views": {
+        "overview": {
+            "title": "Jobs overview",
+            "transformation": {
+                "fields": [
+                    "company",
+                    "title",
+                    "department",
+                    "location",
+                    "workplaceType",
+                    "employmentType",
+                    "postedAt",
+                    "salaryMin",
+                    "salaryMax",
+                    "salaryCurrency",
+                    "jobUrl",
+                    "ats"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "company": {
+                        "label": "Company",
+                        "format": "text"
+                    },
+                    "title": {
+                        "label": "Title",
+                        "format": "text"
+                    },
+                    "department": {
+                        "label": "Department",
+                        "format": "text"
+                    },
+                    "location": {
+                        "label": "Location",
+                        "format": "text"
+                    },
+                    "workplaceType": {
+                        "label": "Workplace",
+                        "format": "text"
+                    },
+                    "employmentType": {
+                        "label": "Type",
+                        "format": "text"
+                    },
+                    "postedAt": {
+                        "label": "Posted",
+                        "format": "date"
+                    },
+                    "salaryMin": {
+                        "label": "Salary min",
+                        "format": "number"
+                    },
+                    "salaryMax": {
+                        "label": "Salary max",
+                        "format": "number"
+                    },
+                    "salaryCurrency": {
+                        "label": "Currency",
+                        "format": "text"
+                    },
+                    "jobUrl": {
+                        "label": "Job URL",
+                        "format": "link"
+                    },
+                    "ats": {
+                        "label": "ATS",
+                        "format": "text"
+                    }
+                }
+            }
+        },
+        "details": {
+            "title": "Full details",
+            "transformation": {
+                "fields": [
+                    "company",
+                    "title",
+                    "jobId",
+                    "requisitionId",
+                    "department",
+                    "team",
+                    "location",
+                    "locations",
+                    "country",
+                    "workplaceType",
+                    "isRemote",
+                    "employmentType",
+                    "postedAt",
+                    "postedAtIsApproximate",
+                    "updatedAt",
+                    "salaryMin",
+                    "salaryMax",
+                    "salaryCurrency",
+                    "salaryInterval",
+                    "salaryText",
+                    "jobUrl",
+                    "applyUrl",
+                    "description",
+                    "ats",
+                    "sourceUrl",
+                    "scrapedAt",
+                    "isNew"
+                ]
+            },
+            "display": {
+                "component": "table"
+            }
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "actorSpecification": 1,
+    "name": "career-site-jobs-scraper",
+    "title": "Career Site Jobs Scraper – Workday, Greenhouse, Lever, Ashby",
+    "description": "Scrape every open job from company career sites on Workday, Greenhouse, Lever, Ashby, SmartRecruiters and Workable. Paste any careers URL – ATS is auto-detected. Normalized output with salary, location, remote flag, posted date and full description. Monitor mode returns only new jobs.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "meta": {
+        "templateId": "js-empty"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "./Dockerfile",
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}
