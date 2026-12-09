@@ -24,3 +24,33 @@ A dated log of what was explored, decided and built in this project.
 - Developer profit = 80% of revenue (Apify keeps a 20% commission) minus platform usage costs of paying users' runs; free-plan users' runs don't count either way.
 - Payouts: monthly invoice on the 11th; minimum $20 via PayPal/Wise ($100 other methods); identity (KYC) verification required.
 - Store QA runs each public Actor daily with its prefilled input; it must succeed with a non-empty dataset within 5 minutes.
+
+## 2026-12-09 — Niche research on the Apify Store
+
+Method: queried the public Apify Store API (`api.apify.com/v2/store`, ~134k Actors) for ~120 search terms and compared 30-day users, ratings, review counts and prices of the top results, then checked each target site's robots.txt and bot protection. Ranked by expected revenue × low maintenance:
+
+| # | Niche | Demand evidence (users in last 30 days) | Gap | Maintenance |
+| --- | --- | --- | --- | --- |
+| 1 | **Company career-site jobs (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Workable)** | fantastic-jobs/career-site-job-listing-api 1,672 (★4.1, $0.012/job); factpipe/ats-jobs-feed 256; yugenox/ats-jobs-search 222; fantastic-jobs/workday-jobs-api 189; glitchbound/workday-jobs-scraper 123 | Most single-ATS tools have 0–1 reviews; few cover all ATSs with one schema; leader is 8× pricier per job | Low: public JSON job-board APIs, no login, no personal data |
+| 2 | Shopify App Store apps & reviews | alwaysprimedev/shopify-app-store-scraper 73, 0 reviews | Incumbent charges $0.05/item (very high) | Low–medium: server-rendered HTML, robots.txt only blocks internal/login paths |
+| 3 | US government contracts & grants (SAM.gov, USAspending, Grants.gov) | fortuitous_pirate/sam-gov-scraper 43; talcoe/us-government-bids-rfps 29; scrapesage/sam-gov-scraper 24 | No reviewed leader; jungle_synthesizer/samgov-scraper rated ★1.0 | Low: official public APIs (SAM.gov needs a free user key) |
+| 4 | Google Ads Transparency Center | scrapesage 1,597; silva95gustavo 1,572 (★5.0, 20 reviews); solidcode ★1.9 | Real demand, weak #3 | Medium–high: Google property, internal RPC, stricter terms |
+| 5 | Chrome Web Store extensions | calm_builder 59; automation-lab reviews 36; vujeen 26 — all unreviewed | No quality leader | Medium: robots.txt disallows /search and review pages, so sitemap/detail pages only |
+| 6 | Substack publications & posts | automation-lab/substack-scraper 186; sourabhbgp 63 — unreviewed | Thin competition | Low: public JSON endpoints; author data is person-adjacent |
+| 7 | EU/UK public tenders (TED, Contracts Finder) | memo23/ted-tenders-scraper 25; ciel_labs UK 18; dltik/ted-europa ★3.0 | Small but B2B | Low: official APIs |
+| 8 | FAA aircraft registry (aerospace tie-in) | 2–3 total users for existing Actors | Little demand | Very low (bulk file), but owner names of private aircraft are personal data |
+
+Rejected: Product Hunt (Cloudflare challenge, HTTP 403), Yelp/G2/Indeed (heavy bot protection and legal risk), YouTube transcripts (large demand but frequent blocking), Craigslist (terms enforced in court), LinkedIn/Instagram/Facebook/Amazon (crowded and legally fraught).
+
+## 2026-12-09 — Actor #1: Career Site Jobs Scraper
+
+- **Why this one:** the biggest proven demand among low-maintenance, login-free, non-personal data sources; employers publish these feeds to be distributed.
+- **Built:** `actors/career-site-jobs-scraper` — Apify SDK v4 (Node 22, ES modules), undici HTTP client with per-host rate limiting, exponential-backoff retries (429/5xx/timeouts, Retry-After), optional Apify Proxy, per-site error isolation, RUN_SUMMARY record, pay-per-event `job` charging that stops at the user's spending limit, ATS auto-detection from company careers pages, filters, and monitor mode backed by a named key-value store.
+- **Tests:** 18 unit tests (URL parsing, ATS detection, HTML-to-text, Workday relative dates) pass; input, dataset and output schemas validate with `apify validate-schema`.
+- **Local runs with `apify run` against live sites:**
+  - 7 sources (Greenhouse/Airbnb, Lever/Palantir, Ashby/OpenAI, Workday/Salesforce, SmartRecruiters/Ubisoft, Workable/Hugging Face, plus linear.app/careers auto-detected as Ashby), 3 jobs each with descriptions: 21 unique jobs, 0 errors.
+  - Workday/Salesforce paging without descriptions: 120 jobs in ~9 s.
+  - Invalid URL and a page with no ATS were skipped with clear warnings while the rest of the run succeeded.
+  - Monitor mode: a second run returned only jobs not seen before (e.g. Figma 0 new / 10 already seen).
+- **Proposed pricing:** $1.50 per 1,000 jobs (FREE/BRONZE), $1.20 (SILVER), $1.00 (GOLD); Actor start $0.00005.
+- **Next:** publish to the Apify Store and add the Store link here.
