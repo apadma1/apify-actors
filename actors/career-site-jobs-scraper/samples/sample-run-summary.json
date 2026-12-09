@@ -1,0 +1,69 @@
+{
+  "startedAt": "2026-12-09T17:19:00.005Z",
+  "sources": [
+    {
+      "input": "https://boards.greenhouse.io/airbnb",
+      "ats": "greenhouse",
+      "company": "airbnb",
+      "status": "ok",
+      "jobs": 3,
+      "skippedAlreadySeen": 0
+    },
+    {
+      "input": "https://jobs.lever.co/palantir",
+      "ats": "lever",
+      "company": "palantir",
+      "status": "ok",
+      "jobs": 3,
+      "skippedAlreadySeen": 0
+    },
+    {
+      "input": "https://jobs.ashbyhq.com/openai",
+      "ats": "ashby",
+      "company": "openai",
+      "status": "ok",
+      "jobs": 3,
+      "skippedAlreadySeen": 0
+    },
+    {
+      "input": "https://salesforce.wd12.myworkdayjobs.com/en-US/External_Career_Site",
+      "ats": "workday",
+      "company": "salesforce",
+      "status": "ok",
+      "jobs": 3,
+      "skippedAlreadySeen": 0
+    },
+    {
+      "input": "https://careers.smartrecruiters.com/Ubisoft2",
+      "ats": "smartrecruiters",
+      "company": "Ubisoft2",
+      "status": "ok",
+      "jobs": 3,
+      "skippedAlreadySeen": 0
+    },
+    {
+      "input": "https://apply.workable.com/huggingface",
+      "ats": "workable",
+      "company": "huggingface",
+      "status": "ok",
+      "jobs": 3,
+      "skippedAlreadySeen": 0
+    },
+    {
+      "input": "https://linear.app/careers",
+      "ats": "ashby",
+      "company": "linear",
+      "status": "ok",
+      "jobs": 3,
+      "skippedAlreadySeen": 0
+    }
+  ],
+  "totalJobs": 21,
+  "stoppedBecause": null,
+  "finishedAt": "2026-12-09T17:19:50.757Z",
+  "http": {
+    "requests": 128,
+    "retries": 0,
+    "failures": 0
+  }
+}

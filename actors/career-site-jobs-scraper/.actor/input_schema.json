@@ -1,0 +1,122 @@
+{
+    "title": "Career Site Jobs Scraper input",
+    "description": "Add one or more company career-site URLs. Supported: Workday (*.myworkdayjobs.com), Greenhouse, Lever, Ashby, SmartRecruiters, Workable – or any company careers page that embeds one of them.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "careerSiteUrls": {
+            "title": "Career site URLs",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Job-board or careers-page URLs, one per line. Examples: https://boards.greenhouse.io/airbnb, https://jobs.lever.co/palantir, https://jobs.ashbyhq.com/openai, https://salesforce.wd12.myworkdayjobs.com/External_Career_Site, https://careers.smartrecruiters.com/Ubisoft2, https://apply.workable.com/huggingface. You can also paste a company's own careers page (we auto-detect the ATS) or use shorthand like greenhouse:airbnb.",
+            "prefill": ["https://boards.greenhouse.io/airbnb", "https://jobs.ashbyhq.com/openai"],
+            "default": ["https://boards.greenhouse.io/airbnb"]
+        },
+        "keywords": {
+            "title": "Title keywords (any match)",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Keep only jobs whose title, department or team contains at least one of these words (case-insensitive). Leave empty to get all jobs. For Workday sites the keywords are also used as the site's own search, which is faster on large boards.",
+            "default": []
+        },
+        "excludeKeywords": {
+            "title": "Exclude title keywords",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Drop jobs whose title contains any of these words, e.g. 'Senior', 'Intern'.",
+            "default": []
+        },
+        "locations": {
+            "title": "Location contains (any match)",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Keep only jobs whose location, country code or workplace type contains one of these strings, e.g. 'New York', 'US', 'Remote'.",
+            "default": []
+        },
+        "remoteOnly": {
+            "title": "Remote jobs only",
+            "type": "boolean",
+            "description": "Keep only jobs marked as remote by the ATS (or with 'Remote' in the location).",
+            "default": false
+        },
+        "postedWithinDays": {
+            "title": "Posted within (days)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650,
+            "description": "Keep only jobs posted in the last N days. 0 = no date filter. Workday shows relative dates ('Posted 3 Days Ago'), so its dates are approximate unless descriptions are enabled.",
+            "default": 0
+        },
+        "maxJobsPerCompany": {
+            "title": "Max jobs per career site",
+            "type": "integer",
+            "minimum": 0,
+            "description": "Stop after this many jobs per career site. 0 = no limit. Keeps costs predictable on huge boards.",
+            "default": 200,
+            "prefill": 20
+        },
+        "maxTotalJobs": {
+            "title": "Max jobs in total",
+            "type": "integer",
+            "minimum": 0,
+            "description": "Stop the whole run after this many jobs. 0 = no limit.",
+            "default": 0
+        },
+        "includeDescription": {
+            "title": "Include full job description",
+            "type": "boolean",
+            "description": "Add the full plain-text job description. On Workday and SmartRecruiters this needs one extra request per job (slower); on other ATSs it is free.",
+            "default": true
+        },
+        "includeDescriptionHtml": {
+            "title": "Also include description HTML",
+            "type": "boolean",
+            "description": "Add the original HTML of the description in 'descriptionHtml'. Only used when descriptions are enabled.",
+            "default": false
+        },
+        "onlyNewJobs": {
+            "title": "Monitor mode: only new jobs",
+            "type": "boolean",
+            "description": "Remember the jobs already returned (in a named key-value store in your account) and output only jobs not seen in earlier runs. Schedule the Actor daily to get a feed of new postings. The first run returns everything.",
+            "default": false,
+            "sectionCaption": "Monitoring"
+        },
+        "monitorId": {
+            "title": "Monitor ID",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Optional name to keep separate 'already seen' lists for different schedules or clients using the same URLs.",
+            "default": ""
+        },
+        "maxConcurrency": {
+            "title": "Max concurrency",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Maximum parallel requests.",
+            "default": 5,
+            "sectionCaption": "Advanced"
+        },
+        "maxRequestsPerMinute": {
+            "title": "Max requests per minute (per site)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600,
+            "description": "Polite per-host rate limit. Lower it if a site starts answering with HTTP 429.",
+            "default": 120
+        },
+        "proxyConfiguration": {
+            "title": "Proxy configuration",
+            "type": "object",
+            "editor": "proxy",
+            "description": "Usually not needed – these are public job-board APIs. Enable Apify Proxy if a site blocks or rate-limits your runs.",
+            "default": {
+                "useApifyProxy": false
+            },
+            "prefill": {
+                "useApifyProxy": false
+            }
+        }
+    },
+    "required": ["careerSiteUrls"]
+}

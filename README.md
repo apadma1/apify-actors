@@ -11,7 +11,7 @@ Each Actor turns a public website or API into clean, structured data (JSON, CSV,
 
 | Actor | What it does | Store |
 | --- | --- | --- |
-| _Coming soon_ | See [docs/BUILD_LOG.md](docs/BUILD_LOG.md) for what's in progress. | TBD |
+| [Career Site Jobs Scraper](actors/career-site-jobs-scraper) | Open jobs from company career sites on Workday, Greenhouse, Lever, Ashby, SmartRecruiters and Workable — normalized fields, salary ranges, ATS auto-detection and a "new jobs only" monitor mode. | TBD (not yet published) |
 
 ## Tech stack
 

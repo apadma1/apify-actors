@@ -6,3 +6,12 @@ updates:
       interval: weekly
     commit-message:
       prefix: ci
+  - package-ecosystem: npm
+    directory: /actors/career-site-jobs-scraper
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: deps
+    groups:
+      dev-dependencies:
+        dependency-type: development
