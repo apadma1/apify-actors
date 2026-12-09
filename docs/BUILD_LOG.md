@@ -63,3 +63,8 @@ Rejected: Product Hunt (Cloudflare challenge, HTTP 403), Yelp/G2/Indeed (heavy b
 - **Platform run 2** (the prefilled Store-test input: Airbnb + OpenAI, 20 jobs each): SUCCEEDED in ~3 s, ~$0.0001 — well inside Apify's 5-minute daily-test limit.
 - Store metadata set via API (SEO title/description, categories, example input). **Pay-per-event pricing could not be set via API**: Apify requires payout/billing details first (`cannot-monetize-without-payout-billing-info`). The Actor is therefore still private; it will not be published free.
 - **Next (owner):** add payout billing details, set pricing from `actors/career-site-jobs-scraper/PRICING.md`, publish.
+
+## 2026-12-09 — Polished Apify Store README
+
+- Rewrote `actors/career-site-jobs-scraper/README.md` following Apify's [README best practices](https://docs.apify.com/actors/publishing/actor-readme): top-level section headings start at H2 (the Store page already shows the Actor name as H1), keyword-led headings, input and output tables, a real sample output, monitor-mode explanation, tiered pay-per-event pricing phrased so it's accurate before pricing is configured, integrations, FAQ (including legality and limits) and a support link to GitHub issues.
+- Pushed with the Apify CLI: build 1.0.2 succeeded. The new README was verified through the API on that build. The Actor is still private and no pricing was set.

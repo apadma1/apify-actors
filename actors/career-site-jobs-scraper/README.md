@@ -1,51 +1,76 @@
-# Career Site Jobs Scraper – Workday, Greenhouse, Lever, Ashby, SmartRecruiters & Workable
+## Career Site Jobs Scraper for Workday, Greenhouse, Lever, Ashby, SmartRecruiters & Workable
 
-**Scrape every open job from any company's career site in one run.** Paste careers URLs from **Workday** (\`*.myworkdayjobs.com\`), **Greenhouse**, **Lever**, **Ashby**, **SmartRecruiters** or **Workable** – or just a company's own careers page – and get clean, normalized job postings: title, department, location, remote/hybrid/onsite, employment type, posted date, **salary range** (when published) and the full job description.
+**Scrape every open job from any company's career site in one run.** Paste one or more career-site URLs from **Workday**, **Greenhouse**, **Lever**, **Ashby**, **SmartRecruiters** or **Workable**, or even a company's own careers page, and get clean, normalized job postings. Each row includes the title, department, location, remote/hybrid/onsite status, employment type, posted date, **salary range** (when the employer publishes one) and the full job description.
 
-No login, no cookies, no browser. The Actor reads the same public job-board feeds that power these career pages, so it is fast, cheap and reliable.
+There's no login, cookies or browser involved. The Actor reads the public job-board feeds that power these career pages, then converts everything into **one consistent schema**, so a Workday job and an Ashby job look the same in your spreadsheet, database or AI pipeline.
 
-## What can it do?
+### ✨ Why use this career site jobs scraper?
 
-- 🏢 **6 applicant tracking systems in one Actor** – one schema for Workday, Greenhouse, Lever, Ashby, SmartRecruiters and Workable.
-- 🔍 **ATS auto-detection** – paste \`https://www.figma.com/careers/\` or \`https://linear.app/careers\` and the Actor finds the embedded job board for you.
-- 💰 **Salary data** – min/max/currency/interval from Ashby, Lever and other boards that publish pay ranges.
-- 🧹 **Normalized output** – same field names for every ATS, ISO dates, remote flag, location list. Ready for CSV, Excel, Google Sheets, your database or an LLM.
-- 🎯 **Filters** – title keywords, excluded keywords, location, remote-only, posted within N days.
-- 🔔 **Monitor mode** – schedule it daily with _Only new jobs_ and receive just the postings that appeared since the last run (you only pay for new jobs).
-- 🛡️ **Production-grade** – retries with backoff, per-site rate limiting, optional Apify Proxy, per-site error isolation and a run summary.
+- 🏢 **6 applicant tracking systems (ATS) in one Actor.** You don't need a separate scraper per platform, and the output format stays the same across all of them.
+- 🔍 **ATS auto-detection.** Paste a company's own careers page (for example `https://www.figma.com/careers/` or `https://linear.app/careers`), and the Actor finds the embedded job board for you.
+- 💰 **Salary data where available.** You get the minimum, maximum, currency, interval and the original salary text.
+- 🧹 **Normalized output.** You get identical field names, ISO 8601 dates, a remote flag and a list of locations.
+- 🎯 **Built-in filters.** Filter by title keywords, excluded keywords, location, remote-only and "posted within N days".
+- 🔔 **Monitor mode.** With *Only new jobs* enabled, scheduled runs return only postings that are new since the previous run.
+- 🛡️ **Built for reliability.** It retries with backoff (including `Retry-After`), applies a polite per-site rate limit, supports optional Apify Proxy, isolates errors per site and writes a per-site **RUN_SUMMARY**.
+- 🤖 **Ready for automation and AI agents.** Input and output are fully described by schemas, and the Actor works from the Apify API, the SDKs, schedules, webhooks and MCP clients.
 
-## Who uses career-site job data?
+### 🎯 Use cases
 
-| Use case                               | How                                                                                            |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **Recruiting & staffing agencies**     | Track which target companies open new roles, every morning.                                    |
-| **B2B sales (hiring = buying signal)** | A company hiring 5 data engineers likely needs data tooling – feed new postings into your CRM. |
-| **Job boards & aggregators**           | Fill a niche job board directly from employers' own ATS feeds.                                 |
-| **Labor-market & salary research**     | Compare pay ranges, remote share and hiring velocity across companies.                         |
-| **Job seekers & career coaches**       | Get alerts for "engineer" + "Remote" roles at a watch-list of companies.                       |
-| **AI agents**                          | Clean JSON that LLMs and MCP clients can consume directly.                                     |
+| Use case | How teams use the data |
+| --- | --- |
+| **Recruiting & staffing** | Track which target companies open new roles and in which departments, without visiting each career page. |
+| **Lead generation / B2B sales** | Hiring is a buying signal. A company opening several data-engineering roles may need data tools. Send new postings to your CRM. |
+| **Market & labor research** | Compare hiring volume, remote share, locations and published pay ranges across a set of companies. |
+| **Job alerts for job seekers** | Watch a list of companies and get only new postings that match keywords like "engineer" or "Remote". |
+| **Job boards & aggregators** | Fill a niche job board from employers' own ATS feeds. |
+| **AI agents & LLMs** | Plain-text descriptions and structured fields are ready for summarization, matching or enrichment. |
 
-## How to use it
+### 🧩 Supported ATS platforms
 
-1. Click **Try for free**.
-2. Add one or more **Career site URLs** (examples below).
-3. Optionally set keywords, locations, remote-only or a date filter.
-4. Click **Start** and download results as JSON, CSV, Excel or via API.
+| ATS | Example input | Job description |
+| --- | --- | --- |
+| **Workday** | `https://salesforce.wd12.myworkdayjobs.com/External_Career_Site` (a locale such as `/en-US/` is fine) | 1 extra request per job |
+| **Greenhouse** | `https://boards.greenhouse.io/airbnb`, `https://job-boards.greenhouse.io/vercel` (EU boards supported) | Included in the list response |
+| **Lever** | `https://jobs.lever.co/palantir` (EU: `jobs.eu.lever.co`) | Included in the list response |
+| **Ashby** | `https://jobs.ashbyhq.com/openai` | Included in the list response |
+| **SmartRecruiters** | `https://careers.smartrecruiters.com/Ubisoft2` (the identifier is case-sensitive) | 1 extra request per job |
+| **Workable** | `https://apply.workable.com/huggingface` | Included in the list response |
+| **Company careers page** | `https://www.figma.com/careers/` | The ATS is detected automatically |
+| **Shorthand** | `greenhouse:airbnb`, `lever:palantir`, `workday:salesforce.wd12/External_Career_Site` | n/a |
 
-### Supported URL formats
+If a page doesn't use one of the supported systems (for example iCIMS, Taleo or Oracle), it's skipped with a clear warning in the run log and in `RUN_SUMMARY`. The other sites in the run still finish.
 
-| ATS                  | Example input                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------- |
-| Workday              | \`https://salesforce.wd12.myworkdayjobs.com/External_Career_Site\` (locale like \`/en-US/\` is fine) |
-| Greenhouse           | \`https://boards.greenhouse.io/airbnb\`, \`https://job-boards.greenhouse.io/vercel\`                 |
-| Lever                | \`https://jobs.lever.co/palantir\` (EU: \`jobs.eu.lever.co\`)                                        |
-| Ashby                | \`https://jobs.ashbyhq.com/openai\`                                                                  |
-| SmartRecruiters      | \`https://careers.smartrecruiters.com/Ubisoft2\` (identifier is case-sensitive)                      |
-| Workable             | \`https://apply.workable.com/huggingface\`                                                           |
-| Company careers page | \`https://www.figma.com/careers/\` – ATS is detected automatically                                   |
-| Shorthand            | \`greenhouse:airbnb\`, \`lever:palantir\`, \`workday:salesforce.wd12/External_Career_Site\`          |
+### 🚀 How to scrape company career sites (step by step)
 
-## Input example
+1. Open the Actor and click **Try for free** (or **Start**).
+2. In **Career site URLs**, add one or more career-site or job-board URLs, one per line.
+3. Optionally add **Title keywords**, **locations**, **Remote jobs only** or **Posted within (days)**.
+4. Set **Max jobs per career site** to keep results and costs predictable (default 200; 0 = no limit).
+5. Click **Start**.
+6. Download the results as **JSON, CSV, Excel, XML or HTML**, or fetch them through the API.
+
+### 📥 Input
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `careerSiteUrls` | array | *required* | Career-site URLs, job-board URLs or `ats:slug` shorthands. |
+| `keywords` | array | `[]` | Keep jobs whose title, department or team contains any of these words. On Workday they're also sent as the site's own search. |
+| `excludeKeywords` | array | `[]` | Drop jobs whose title contains any of these words. |
+| `locations` | array | `[]` | Keep jobs whose location, country or workplace type contains any of these strings. |
+| `remoteOnly` | boolean | `false` | Keep only remote jobs. |
+| `postedWithinDays` | integer | `0` | Keep jobs posted in the last N days. 0 turns the filter off. |
+| `maxJobsPerCompany` | integer | `200` | Maximum jobs per career site. 0 = no limit. |
+| `maxTotalJobs` | integer | `0` | Maximum jobs for the whole run. 0 = no limit. |
+| `includeDescription` | boolean | `true` | Add the full plain-text description. |
+| `includeDescriptionHtml` | boolean | `false` | Also add the original HTML in `descriptionHtml`. |
+| `onlyNewJobs` | boolean | `false` | **Monitor mode**: return only jobs not seen in earlier runs. |
+| `monitorId` | string | `""` | Optional name for separate "already seen" lists (per schedule or client). |
+| `maxConcurrency` | integer | `5` | Maximum parallel requests (1–20). |
+| `maxRequestsPerMinute` | integer | `120` | Polite per-site rate limit. |
+| `proxyConfiguration` | object | Apify Proxy off | Usually not needed. Enable it if a site rate-limits runs. |
+
+#### Input example
 
 ```json
 {
@@ -64,7 +89,13 @@ No login, no cookies, no browser. The Actor reads the same public job-board feed
 }
 ```
 
-## Output example
+### 📤 Output
+
+Each dataset item is one job posting, with the same fields for every ATS. Fields that an ATS doesn't publish are `null`.
+
+#### Output example
+
+This is a real result from a test run (Ashby / OpenAI). The description is shortened here.
 
 ```json
 {
@@ -92,49 +123,92 @@ No login, no cookies, no browser. The Actor reads the same public job-board feed
     "salaryText": "$207K – $285K • Offers Equity",
     "jobUrl": "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3",
     "applyUrl": "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3/application",
-    "description": "ABOUT THE TEAM\n\nThe Compute Infrastructure team runs the GPU fleet…",
+    "description": "ABOUT THE TEAM\n\nThe Compute Infrastructure team runs the GPU fleet and large-scale compute clusters that serve the models backing ChatGPT and the API…",
     "descriptionHtml": null,
     "sourceUrl": "https://jobs.ashbyhq.com/openai",
-    "scrapedAt": "2026-12-09T17:19:00.410Z"
+    "scrapedAt": "2026-12-09T17:19:00.531Z"
 }
 ```
 
-Every record has the same fields regardless of the ATS; fields an ATS doesn't publish are \`null\`. A per-site **RUN_SUMMARY** (status, job counts, errors) is saved in the run's key-value store.
+#### Output fields
 
-## Pricing
+| Field | Description |
+| --- | --- |
+| `ats` | Source system: `workday`, `greenhouse`, `lever`, `ashby`, `smartrecruiters` or `workable`. |
+| `company`, `companySlug` | Company name and the board identifier. Lever and Ashby feeds don't include a display name, so the slug is used. |
+| `jobId`, `requisitionId` | Job ID and requisition number, when available. |
+| `title` | Job title. |
+| `department`, `team` | Department and team. |
+| `location`, `locations` | Primary location and all listed locations. |
+| `country` | Country (ISO code or name, depending on the ATS). |
+| `workplaceType`, `isRemote` | `remote`, `hybrid`, `onsite` or `null`, plus a boolean remote flag. |
+| `employmentType` | For example Full-time or Part-time. |
+| `postedAt`, `postedAtIsApproximate` | ISO 8601 posting date. The flag is `true` when only a relative Workday date ("Posted 3 Days Ago") was available. |
+| `updatedAt` | Last-updated date (Greenhouse). |
+| `salaryMin`, `salaryMax`, `salaryCurrency`, `salaryInterval`, `salaryText` | Salary range, when published. |
+| `jobUrl`, `applyUrl` | Public job page and application link. |
+| `description`, `descriptionHtml` | Full description as plain text, and optionally as HTML. |
+| `sourceUrl`, `scrapedAt` | The input URL that produced the job, and the scrape timestamp. |
+| `isNew` | Added only in monitor mode. |
 
-This Actor uses **pay-per-event** pricing – you pay only for jobs saved to the dataset, platform usage is included:
+A per-site **RUN_SUMMARY** (status, job counts, skipped already-seen jobs, errors) is saved in the run's key-value store.
 
-| Event               | Price                                                               |
-| ------------------- | ------------------------------------------------------------------- |
-| Job saved (\`job\`) | **$1.50 per 1,000 jobs** ($0.0015 each; lower on Silver/Gold plans) |
-| Actor start         | $0.00005 per run                                                    |
+### 🔔 Monitor mode: get only new jobs
 
-Examples: 200 jobs from one company ≈ **$0.30**. A daily monitor of 50 companies in _Only new jobs_ mode typically costs a few cents per day, because already-seen jobs are free. Set _Maximum cost per run_ and the Actor stops cleanly at your budget.
+Turn on **Only new jobs** and schedule the Actor (for example daily). The Actor keeps a list of jobs it has already returned in a named key-value store in your account and **outputs only postings that are new since the previous run**. The first run returns everything. Use **Monitor ID** to keep separate lists for different schedules or clients.
 
-## Tips
+### 💵 Pricing
 
-- **Big Workday boards:** Workday paginates 20 jobs at a time and caps deep paging. Use **Title keywords** – on Workday they're sent as the site's own search, which is faster and gets past the cap.
-- **Faster runs:** turn off _Include full job description_ – Workday and SmartRecruiters then need just one request per 20–100 jobs.
-- **Daily alerts:** enable _Only new jobs_, then create a **Schedule** and connect Slack, email, Zapier, Make or a webhook integration.
-- **Proxy:** usually unnecessary. If a site returns HTTP 429, lower _Max requests per minute_ or enable Apify Proxy.
+This Actor is designed for **pay-per-event** pricing. You pay per **job saved** to the dataset, and failed or skipped sites produce no jobs.
 
-## FAQ
+| Plan tier | Price per job | Price per 1,000 jobs |
+| --- | --- | --- |
+| Free / Bronze | $0.0015 | **$1.50** |
+| Silver | $0.0012 | **$1.20** |
+| Gold | $0.0010 | **$1.00** |
 
-**Is it legal to scrape job postings?**
-Job postings are public information that employers publish to be seen and distributed widely, and this Actor collects no personal data. Still, you are responsible for how you use the data – respect each site's terms and applicable laws (e.g. don't republish full descriptions where that's not allowed).
+In monitor mode, already-seen jobs aren't saved, so you aren't charged for them. If you set a **maximum cost per run**, the Actor stops cleanly when it reaches that limit. Check the **Pricing** tab on this page for the pricing currently in effect.
 
-**Why is the company name sometimes a slug (e.g. \`openai\`)?**
-Lever and Ashby feeds don't include the display name, so the board slug is used. Workday, Greenhouse, SmartRecruiters and Workable return the real name.
+### 🔌 Integrations
+
+Everything on the Apify platform works with this Actor:
+
+- **API & SDKs**: run it and fetch results with the [Apify API](https://docs.apify.com/api/v2), the [JavaScript](https://docs.apify.com/sdk/js/) or [Python](https://docs.apify.com/sdk/python/) clients, and export as JSON, CSV, Excel, XML or HTML.
+- **Schedules**: run it hourly, daily or weekly.
+- **Webhooks**: get notified when a run finishes or fails, and trigger your own workflows.
+- **Zapier & Make**: connect job data to CRMs, Slack, email and thousands of other apps.
+- **Google Sheets**: export results or send them to a spreadsheet through an integration.
+- **AI agents / MCP**: use the Actor through the [Apify MCP server](https://mcp.apify.com).
+
+### 💡 Tips
+
+- **Large Workday boards:** Workday pages 20 jobs at a time and limits deep paging. Add **Title keywords**. They're sent as Workday's own search, which is faster and avoids the limit.
+- **Faster, cheaper runs:** turn off *Include full job description*. For Workday and SmartRecruiters this removes one extra request per job.
+- **Proxy:** usually unnecessary. If a site returns HTTP 429, lower *Max requests per minute* or enable Apify Proxy.
+
+### ❓ FAQ
+
+**Is it legal to scrape public job postings?**
+Job postings are public information that employers publish so candidates can find them. This Actor only reads those public job-board feeds and doesn't collect personal data about individuals. You're responsible for how you use the data. Follow each site's terms and applicable laws, for example on republishing full descriptions.
+
+**Which data can I extract?**
+Job title, company, department, team, locations, country, workplace type, employment type, posting date, salary range (when published), the job and apply links, and the full description.
+
+**Does it need a login or cookies?**
+No. All supported job-board feeds are public.
+
+**Why is the company name sometimes a slug (for example `openai`)?**
+Lever and Ashby feeds don't include a display name, so the board slug is used instead.
 
 **Why are some Workday dates approximate?**
-Workday listings only say "Posted 3 Days Ago". With descriptions enabled, the exact posting date is read from each job; otherwise \`postedAtIsApproximate\` is \`true\`.
+Workday listings only say things like "Posted 3 Days Ago". With descriptions enabled, the exact date is read from the job details. Otherwise `postedAtIsApproximate` is `true`.
 
-**My company's careers page isn't detected.**
-The page may load jobs from an ATS we don't support yet (e.g. iCIMS, Taleo, Oracle). Paste the job-board URL directly, or open an issue on the **Issues** tab – new ATSs are added based on requests.
+**A careers page wasn't detected. What now?**
+It may use an ATS that isn't supported yet. Paste the job-board URL directly, or open an issue and request the ATS.
 
-**Can I call it from my code or an AI agent?**
-Yes – via the Apify API, the JS/Python clients, or the Apify MCP server. Input and output are fully described by the Actor's schemas.
+**What happens if one site fails?**
+The run continues with the other sites. The failure is recorded with its error message in `RUN_SUMMARY`, and the run only fails if *no* site could be scraped.
 
-**Something broke.**
-Please open an issue with the run link. Fixes for supported ATSs are prioritized.
+### 🛠️ Support
+
+Found a bug or want a new ATS or field? Open an issue on GitHub: **[github.com/apadma1/apify-actors/issues](https://github.com/apadma1/apify-actors/issues)**. Include the run link and the input you used if you can. You can also use the **Issues** tab on this page.

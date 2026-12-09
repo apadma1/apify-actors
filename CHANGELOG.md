@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **career-site-jobs-scraper**: rewrote the Apify Store README with sections on features, use cases, supported ATS platforms and URL formats, a step-by-step tutorial, input and output reference tables, monitor mode, pay-per-event pricing by plan tier, integrations, FAQ and support (GitHub issues). Published to Apify build 1.0.2 (Actor stays private).
+
 ## [0.1.0] - 2026-12-09
 
 ### Added
