@@ -21,7 +21,7 @@ jobs:
       actors: ${{ steps.list.outputs.actors }}
       count: ${{ steps.list.outputs.count }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: list
         run: |
           actors=$(find actors -mindepth 2 -maxdepth 2 -name package.json -printf '%h\n' 2>/dev/null | xargs -r -n1 basename | sort | jq -R . | jq -cs .)
@@ -34,7 +34,7 @@ jobs:
     name: Repo hygiene
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check for committed secrets
         run: |
           if grep -rInE --exclude-dir=.git --exclude-dir=node_modules 'apify_api_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' .; then
@@ -55,7 +55,7 @@ jobs:
       run:
         working-directory: actors/${{ matrix.actor }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
