@@ -1,0 +1,34 @@
+name: Bug report
+description: An Actor fails, returns wrong data, or misses data
+title: "[Bug] <actor-name>: "
+labels: [bug]
+body:
+  - type: input
+    id: actor
+    attributes:
+      label: Actor
+      placeholder: career-site-jobs-scraper
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you get instead?
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input used
+      description: Paste the Actor input JSON (remove anything private).
+      render: json
+  - type: input
+    id: run
+    attributes:
+      label: Apify run link (optional)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      render: text

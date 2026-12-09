@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a new field, filter, supported site, or a new Actor
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Example URLs, fields you need, how you'd use the data.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
