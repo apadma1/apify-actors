@@ -1,0 +1,13 @@
+{
+  "careerSiteUrls": [
+    "https://boards.greenhouse.io/airbnb",
+    "https://jobs.lever.co/palantir",
+    "https://jobs.ashbyhq.com/openai",
+    "https://salesforce.wd12.myworkdayjobs.com/en-US/External_Career_Site",
+    "https://careers.smartrecruiters.com/Ubisoft2",
+    "https://apply.workable.com/huggingface",
+    "https://linear.app/careers"
+  ],
+  "maxJobsPerCompany": 3,
+  "includeDescription": true
+}
