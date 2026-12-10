@@ -2,6 +2,15 @@
 
 A dated log of what was explored, decided and built in this project.
 
+## 2026-12-10 — Audit: both Actors, live ATS runs, detail-fetch cap
+
+- **Install / CI steps locally:** `npm ci`, ESLint, Prettier, `node --check`, unit tests and `apify-cli validate-schema` passed for both Actors before any code change (career site 18/18, motivated seller 52/52). Latest GitHub CI on `main` was green.
+- **Live probes:** Greenhouse (Airbnb), Lever (Palantir), Ashby (OpenAI), Workday (Salesforce), SmartRecruiters (Ubisoft), Workable (Hugging Face) and Linear careers (auto-detected as Ashby) all returned jobs with descriptions. Realtor.com GraphQL for ZIP 46201 returned listings (364 available, 72 of the first 200 scored ≥ 25) with address, price cut, agent and photo. No selector or API break.
+- **Bug:** with descriptions on, SmartRecruiters and Workday enriched an entire API page before yielding, so `maxJobsPerCompany` did not limit detail requests. Ubisoft (245 open jobs, page size 100) took ~100 s and ~100 detail requests to return 2 jobs. Fixed by yielding between batches of `detailConcurrency`.
+- **After the fix:** local run of all 6 ATS plus Linear (auto-detected Ashby), max 2 jobs, descriptions on: 14 jobs, 16 HTTP requests, 0 failures, ~3 s. `apify run --input` for Airbnb returned 2 jobs. Monitor mode on Hugging Face remembered the first 2 jobs; the next run skipped them and filled the cap with jobs not returned yet (skipped jobs do not count against the cap). README and input copy that said the first monitor run "returns everything" now say the caps still apply. Motivated-seller run for ZIP 46201: 364 listings available, 3 saved, 1 request, 0 blocks; `NotARealCity, ZZ` was skipped and the run still succeeded.
+- **Not changed:** `npm audit` reports 8 moderate issues in `css-what` via `apify` → Crawlee → Cheerio. The Actors do not parse CSS. npm's only suggested fix is downgrading `apify` from 4.0.0 to 2.3.2, which would break the SDK v4 code. Left as-is.
+- **Dependabot:** open PRs #1 (`actions/setup-node` 4 → 7) and #2 (`actions/checkout` 4 → 7) still apply; CI on v4 is green, so they were not rolled into this fix. PR #5 (undici 8.14.1) is already on `main` and is stale. The motivated-seller Actor was missing from `dependabot.yml`; it is included now.
+
 ## 2026-12-09 — Evaluating "excess proceeds" surplus-funds recovery (rejected)
 
 - **Idea:** from a viral Instagram reel — find former owners owed surplus funds after county tax/foreclosure sales, help them file claims, take a percentage.

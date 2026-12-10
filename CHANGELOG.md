@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **career-site-jobs-scraper**: Workday and SmartRecruiters fetched every job detail on a page (20 and 100 postings) before `maxJobsPerCompany` could stop the run. A 2-job SmartRecruiters run downloaded the whole first page and took about 100 seconds. Detail requests now stop between batches once the cap is reached. Adapter and input-schema tests cover the cap and the Apify form.
+
 ### Added
 
 - **motivated-seller-listings-scraper** 1.0.0 (Actor #2): finds motivated-seller homes for sale on Realtor.com by city, ZIP or state. Each listing gets an explainable 0–100 motivation score from 21 distress-keyword groups (as-is, fixer upper, investor special, cash only, estate sale, probate, …), latest price cut, days on market and foreclosure/investor flags. Filters cover price, beds, property type, DOM, price cut %/$ and keywords. Monitor mode returns only new listings and new price cuts. Output includes agent/broker contact and photos. Charges per matched listing (pay-per-event event `listing`). Four dataset views (Motivated sellers, Score & price cuts, Agent contacts, Full details).

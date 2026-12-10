@@ -56,6 +56,36 @@ function decodeHtml(s) {
         .replace(/&amp;/g, '&');
 }
 
+function stopped(ctx) {
+    return typeof ctx.shouldStop === 'function' && ctx.shouldStop();
+}
+
+/**
+ * Yield list rows, fetching per-job details in batches of `detailConcurrency`.
+ * Workday pages are 20 and SmartRecruiters pages are 100. Enriching the whole page
+ * before the first yield ignores maxJobsPerCompany, so a 2-job run still downloaded
+ * every detail on the page. Checking the cap between batches stops that.
+ */
+async function* withDetails(page, ctx, enrich) {
+    if (!ctx.includeDescription) {
+        yield* page;
+        return;
+    }
+    const conc = Math.max(1, ctx.detailConcurrency || 1);
+    for (let i = 0; i < page.length; i += conc) {
+        if (stopped(ctx)) return;
+        const chunk = page.slice(i, i + conc);
+        const enriched = await mapLimit(chunk, conc, async (job) => {
+            if (stopped(ctx)) return job;
+            return enrich(job);
+        });
+        for (const job of enriched) {
+            if (stopped(ctx)) return;
+            yield job;
+        }
+    }
+}
+
 // ---------------- Lever ----------------
 export async function* lever(src, ctx) {
     const host = src.region === 'eu' ? 'https://api.eu.lever.co' : 'https://api.lever.co';
@@ -196,28 +226,26 @@ export async function* smartrecruiters(src, ctx) {
             })
             .filter((job) => ctx.accept(job));
         if (!page.length && !(data.content || []).length) break;
-        const enriched = ctx.includeDescription
-            ? await mapLimit(page, ctx.detailConcurrency, async (job) => {
-                  if (ctx.shouldStop()) return job;
-                  try {
-                      const d = await ctx.http.request(base + '/' + job.jobId);
-                      const sections = Object.values(d?.jobAd?.sections || {});
-                      const html = sections
-                          .filter((s) => s?.text)
-                          .map((s) => '<h3>' + (s.title || '') + '</h3>' + s.text)
-                          .join('\n');
-                      job.description = htmlToText(html);
-                      if (ctx.includeHtml) job.descriptionHtml = html || null;
-                      if (d?.postingUrl) job.jobUrl = d.postingUrl;
-                      if (d?.applyUrl) job.applyUrl = d.applyUrl;
-                  } catch (err) {
-                      ctx.log.warning('SmartRecruiters detail failed for ' + job.jobId + ': ' + err.message);
-                  }
-                  return job;
-              })
-            : page;
-        for (const job of enriched) yield job;
-        if (ctx.shouldStop()) return;
+        for await (const job of withDetails(page, ctx, async (job) => {
+            try {
+                const d = await ctx.http.request(base + '/' + job.jobId);
+                const sections = Object.values(d?.jobAd?.sections || {});
+                const html = sections
+                    .filter((s) => s?.text)
+                    .map((s) => '<h3>' + (s.title || '') + '</h3>' + s.text)
+                    .join('\n');
+                job.description = htmlToText(html);
+                if (ctx.includeHtml) job.descriptionHtml = html || null;
+                if (d?.postingUrl) job.jobUrl = d.postingUrl;
+                if (d?.applyUrl) job.applyUrl = d.applyUrl;
+            } catch (err) {
+                ctx.log.warning('SmartRecruiters detail failed for ' + job.jobId + ': ' + err.message);
+            }
+            return job;
+        })) {
+            yield job;
+        }
+        if (stopped(ctx)) return;
     }
 }
 
@@ -298,39 +326,35 @@ export async function* workday(src, ctx) {
                     });
                 })
                 .filter((job) => ctx.accept(job));
-            const out = ctx.includeDescription
-                ? await mapLimit(page, ctx.detailConcurrency, async (job) => {
-                      if (ctx.shouldStop()) return job;
-                      try {
-                          const d = await ctx.http.request(api + job._externalPath);
-                          const info = d?.jobPostingInfo || {};
-                          job.jobId = info.jobReqId || job.jobId;
-                          job.requisitionId = info.jobReqId || job.requisitionId;
-                          job.company = (d?.hiringOrganization?.name || '').replace(/^\d+\s+/, '').trim() || job.company;
-                          job.location = info.location || job.location;
-                          job.locations = [info.location, ...(info.additionalLocations || [])].filter(Boolean);
-                          job.country = info.jobRequisitionLocation?.country?.alpha2Code || info.country?.descriptor || null;
-                          job.employmentType = info.timeType || null;
-                          if (info.remoteType) job.workplaceType = classifyWorkplace({ text: info.remoteType }) || job.workplaceType;
-                          job.isRemote = job.workplaceType ? job.workplaceType === 'remote' : null;
-                          if (info.startDate) {
-                              job.postedAt = toIso(info.startDate);
-                              job.postedAtIsApproximate = false;
-                          }
-                          if (info.externalUrl) job.jobUrl = info.externalUrl;
-                          job.description = htmlToText(info.jobDescription);
-                          if (ctx.includeHtml) job.descriptionHtml = info.jobDescription || null;
-                      } catch (err) {
-                          ctx.log.warning('Workday detail failed for ' + job.jobUrl + ': ' + err.message);
-                      }
-                      return job;
-                  })
-                : page;
-            for (const job of out) {
+            for await (const job of withDetails(page, ctx, async (job) => {
+                try {
+                    const d = await ctx.http.request(api + job._externalPath);
+                    const info = d?.jobPostingInfo || {};
+                    job.jobId = info.jobReqId || job.jobId;
+                    job.requisitionId = info.jobReqId || job.requisitionId;
+                    job.company = (d?.hiringOrganization?.name || '').replace(/^\d+\s+/, '').trim() || job.company;
+                    job.location = info.location || job.location;
+                    job.locations = [info.location, ...(info.additionalLocations || [])].filter(Boolean);
+                    job.country = info.jobRequisitionLocation?.country?.alpha2Code || info.country?.descriptor || null;
+                    job.employmentType = info.timeType || null;
+                    if (info.remoteType) job.workplaceType = classifyWorkplace({ text: info.remoteType }) || job.workplaceType;
+                    job.isRemote = job.workplaceType ? job.workplaceType === 'remote' : null;
+                    if (info.startDate) {
+                        job.postedAt = toIso(info.startDate);
+                        job.postedAtIsApproximate = false;
+                    }
+                    if (info.externalUrl) job.jobUrl = info.externalUrl;
+                    job.description = htmlToText(info.jobDescription);
+                    if (ctx.includeHtml) job.descriptionHtml = info.jobDescription || null;
+                } catch (err) {
+                    ctx.log.warning('Workday detail failed for ' + job.jobUrl + ': ' + err.message);
+                }
+                return job;
+            })) {
                 delete job._externalPath;
                 yield job;
             }
-            if (ctx.shouldStop()) return;
+            if (stopped(ctx)) return;
         }
     }
 }

@@ -52,23 +52,23 @@ If a page doesn't use one of the supported systems (for example iCIMS, Taleo or 
 
 ### 📥 Input
 
-| Field                    | Type    | Default         | Description                                                                                                                   |
-| ------------------------ | ------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `careerSiteUrls`         | array   | _required_      | Career-site URLs, job-board URLs or `ats:slug` shorthands.                                                                    |
-| `keywords`               | array   | `[]`            | Keep jobs whose title, department or team contains any of these words. On Workday they're also sent as the site's own search. |
-| `excludeKeywords`        | array   | `[]`            | Drop jobs whose title contains any of these words.                                                                            |
-| `locations`              | array   | `[]`            | Keep jobs whose location, country or workplace type contains any of these strings.                                            |
-| `remoteOnly`             | boolean | `false`         | Keep only remote jobs.                                                                                                        |
-| `postedWithinDays`       | integer | `0`             | Keep jobs posted in the last N days. 0 turns the filter off.                                                                  |
-| `maxJobsPerCompany`      | integer | `200`           | Maximum jobs per career site. 0 = no limit.                                                                                   |
-| `maxTotalJobs`           | integer | `0`             | Maximum jobs for the whole run. 0 = no limit.                                                                                 |
-| `includeDescription`     | boolean | `true`          | Add the full plain-text description.                                                                                          |
-| `includeDescriptionHtml` | boolean | `false`         | Also add the original HTML in `descriptionHtml`.                                                                              |
-| `onlyNewJobs`            | boolean | `false`         | **Monitor mode**: return only jobs not seen in earlier runs.                                                                  |
-| `monitorId`              | string  | `""`            | Optional name for separate "already seen" lists (per schedule or client).                                                     |
-| `maxConcurrency`         | integer | `5`             | Maximum parallel requests (1–20).                                                                                             |
-| `maxRequestsPerMinute`   | integer | `120`           | Polite per-site rate limit.                                                                                                   |
-| `proxyConfiguration`     | object  | Apify Proxy off | Usually not needed. Enable it if a site rate-limits runs.                                                                     |
+| Field                    | Type    | Default         | Description                                                                                                                        |
+| ------------------------ | ------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `careerSiteUrls`         | array   | _required_      | Career-site URLs, job-board URLs or `ats:slug` shorthands.                                                                         |
+| `keywords`               | array   | `[]`            | Keep jobs whose title, department or team contains any of these words. On Workday they're also sent as the site's own search.      |
+| `excludeKeywords`        | array   | `[]`            | Drop jobs whose title contains any of these words.                                                                                 |
+| `locations`              | array   | `[]`            | Keep jobs whose location, country or workplace type contains any of these strings.                                                 |
+| `remoteOnly`             | boolean | `false`         | Keep only remote jobs.                                                                                                             |
+| `postedWithinDays`       | integer | `0`             | Keep jobs posted in the last N days. 0 turns the filter off.                                                                       |
+| `maxJobsPerCompany`      | integer | `200`           | Maximum jobs per career site. 0 = no limit. On Workday and SmartRecruiters this also stops the extra per-job description requests. |
+| `maxTotalJobs`           | integer | `0`             | Maximum jobs for the whole run. 0 = no limit.                                                                                      |
+| `includeDescription`     | boolean | `true`          | Add the full plain-text description.                                                                                               |
+| `includeDescriptionHtml` | boolean | `false`         | Also add the original HTML in `descriptionHtml`.                                                                                   |
+| `onlyNewJobs`            | boolean | `false`         | **Monitor mode**: return only jobs not seen in earlier runs.                                                                       |
+| `monitorId`              | string  | `""`            | Optional name for separate "already seen" lists (per schedule or client).                                                          |
+| `maxConcurrency`         | integer | `5`             | Maximum parallel requests (1–20).                                                                                                  |
+| `maxRequestsPerMinute`   | integer | `120`           | Polite per-site rate limit.                                                                                                        |
+| `proxyConfiguration`     | object  | Apify Proxy off | Usually not needed. Enable it if a site rate-limits runs.                                                                          |
 
 #### Input example
 
@@ -155,7 +155,7 @@ A per-site **RUN_SUMMARY** (status, job counts, skipped already-seen jobs, error
 
 ### 🔔 Monitor mode: get only new jobs
 
-Turn on **Only new jobs** and schedule the Actor (for example daily). The Actor keeps a list of jobs it has already returned in a named key-value store in your account and **outputs only postings that are new since the previous run**. The first run returns everything. Use **Monitor ID** to keep separate lists for different schedules or clients.
+Turn on **Only new jobs** and schedule the Actor (for example daily). The Actor keeps a list of jobs it has already returned in a named key-value store in your account and **outputs only postings that were not returned before**. Your caps still apply. The first run returns the current jobs up to those caps and remembers them. Later runs skip jobs already returned, and skipped jobs do not count against the cap, so the run keeps going until it fills the cap with jobs it has not returned yet or reaches the end of the board. Use **Monitor ID** to keep separate lists for different schedules or clients.
 
 ### 💵 Pricing
 

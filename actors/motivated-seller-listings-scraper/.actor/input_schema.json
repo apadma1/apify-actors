@@ -120,7 +120,7 @@
             "type": "boolean",
             "default": false,
             "sectionCaption": "Monitoring",
-            "description": "Remembers what previous runs returned (in a named key-value store) and only outputs listings that are new or whose price dropped since then. The first run returns everything as a baseline. Ideal for a daily schedule."
+            "description": "Remembers what previous runs returned (in a named key-value store) and only outputs listings that are new or whose price dropped since then. The first run returns matches up to your caps. Listings past a cap are not marked as seen, so a later run can still return them. Ideal for a daily schedule."
         },
         "monitorId": {
             "title": "Monitor ID",
