@@ -74,4 +74,10 @@ Rejected: Product Hunt (Cloudflare challenge, HTTP 403), Yelp/G2/Indeed (heavy b
 - **GitHub login check:** the authenticated GitHub account still reports `apadma1`, and `github.com/anishp2008` returns 404, so all `apadma1` links were left unchanged.
 - **Repository README redesigned:** centered header, shields.io badges, About, Actors table with status (private, coming soon to the Apify Store), roadmap (Shopify App Store, US government contracts & grants, Google Ads Transparency, Chrome Web Store), quick start, repository structure, development workflow commands, contributing and license.
 - **Changelog:** the Unreleased entry about the Store README now says build 1.0.3 (the Prettier fix), instead of 1.0.2.
-- **Dependabot:** tested #4 (ESLint 9 → 10, dev-dependencies) and #5 (undici 7 → 8) locally; outcomes are recorded below once merged.
+- **Dependabot #4** (ESLint 9 → 10, dev-dependencies): CI green, lint and 18 unit tests passed locally, **merged** (squash, 0a98f49).
+- **Dependabot #5** (undici 7.30.5 → 8.14.1): CI green; lint, formatting and 18 unit tests passed; local `apify run` across all 6 ATS returned 30 jobs with no errors. The PR could not be merged (lockfile conflict after #4), so the same bump was applied on `main` directly (f78ee3a). PR #5 is still open and can be closed.
+- **Apify token:** `users/me` returned HTTP 200 (Apify username `anishp2008`), so the token still works.
+- **Apify build 1.0.4** (includes the undici 8 bump): succeeded.
+- **Platform run, prefilled input** (Airbnb + OpenAI, 20 jobs each): SUCCEEDED, 40 jobs (greenhouse 20, ashby 20), 3.8 s, ~$0.00013.
+- **Platform run, multi-ATS** (Salesforce/Workday, Airbnb/Greenhouse, Palantir/Lever, OpenAI/Ashby, Ubisoft/SmartRecruiters, Hugging Face/Workable; 10 jobs each, descriptions on): SUCCEEDED, 59 jobs (workday 10, greenhouse 10, lever 10, ashby 10, smartrecruiters 10, workable 9 — Hugging Face lists 9), 56.9 s, ~$0.00074, 126 HTTP requests, 0 retries, 0 failures.
+- No pricing set and Actor left private (owner is setting up PayPal payouts).

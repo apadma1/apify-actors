@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **career-site-jobs-scraper**: dependencies updated: ESLint 9 → 10 (dev, Dependabot #4, merged) and undici 7.30.5 → 8.14.1 (Dependabot #5, applied on `main` in f78ee3a after its PR hit a lockfile conflict). Re-pushed to Apify as build 1.0.4.
 - Redesigned the repository README: header with badges (CI, MIT license, Node.js, Apify SDK), Actors table with status, roadmap, quick start, repository structure and development workflow.
 - **career-site-jobs-scraper**: rewrote the Apify Store README with sections on features, use cases, supported ATS platforms and URL formats, a step-by-step tutorial, input and output reference tables, monitor mode, pay-per-event pricing by plan tier, integrations, FAQ and support (GitHub issues). Uploaded to Apify build 1.0.3 (Actor stays private).
 
