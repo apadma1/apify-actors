@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **motivated-seller-listings-scraper** 1.0.0 (Actor #2): finds motivated-seller homes for sale on Realtor.com by city, ZIP or state. Each listing gets an explainable 0–100 motivation score from 21 distress-keyword groups (as-is, fixer upper, investor special, cash only, estate sale, probate, …), latest price cut, days on market and foreclosure/investor flags. Filters cover price, beds, property type, DOM, price cut %/$ and keywords. Monitor mode returns only new listings and new price cuts. Output includes agent/broker contact and photos. Charges per matched listing (pay-per-event event `listing`). Four dataset views (Motivated sellers, Score & price cuts, Agent contacts, Full details).
+- **motivated-seller-listings-scraper**: 52 unit tests (backend and front-end schema checks), live integration tests for Indianapolis, Dallas, Cleveland and ZIP 46201, and a test report in `docs/tests/motivated-seller-listings-scraper-TEST_REPORT.md`.
+- Source research in `docs/BUILD_LOG.md`. Realtor.com was chosen over Zillow (blocked by PerimeterX) and Redfin (no price-cut data, region IDs needed).
+
 ### Changed
 
 - **career-site-jobs-scraper**: dependencies updated: ESLint 9 → 10 (dev, Dependabot #4, merged) and undici 7.30.5 → 8.14.1 (Dependabot #5, applied on `main` in f78ee3a after its PR hit a lockfile conflict). Re-pushed to Apify as build 1.0.4.

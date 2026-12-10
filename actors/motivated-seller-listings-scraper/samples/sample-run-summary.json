@@ -1,0 +1,73 @@
+{
+    "defaultInputRun": {
+        "startedAt": "2026-12-10T17:23:55.977Z",
+        "locations": [
+            {
+                "input": "Indianapolis, IN",
+                "query": "Indianapolis, IN",
+                "status": "ok",
+                "available": 4838,
+                "scanned": 4801,
+                "results": 500,
+                "rejected": {
+                    "pending": 1044,
+                    "score": 2907,
+                    "overLimit": 350
+                }
+            }
+        ],
+        "totalResults": 500,
+        "stoppedBecause": null,
+        "finishedAt": "2026-12-10T17:24:23.246Z",
+        "http": {
+            "requests": 25,
+            "retries": 0,
+            "failures": 0,
+            "blocked": 0
+        }
+    },
+    "filteredRun": {
+        "startedAt": "2026-12-10T17:25:25.095Z",
+        "locations": [
+            {
+                "input": "Dallas, TX",
+                "query": "Dallas, TX",
+                "status": "ok",
+                "available": 1550,
+                "scanned": 1545,
+                "results": 15,
+                "rejected": {
+                    "pending": 260,
+                    "priceCut": 920,
+                    "keyword": 268,
+                    "score": 10,
+                    "overLimit": 72
+                }
+            },
+            {
+                "input": "Cleveland, OH",
+                "query": "Cleveland, OH",
+                "status": "ok",
+                "available": 1788,
+                "scanned": 1772,
+                "results": 15,
+                "rejected": {
+                    "priceCut": 841,
+                    "pending": 458,
+                    "keyword": 237,
+                    "score": 78,
+                    "overLimit": 143
+                }
+            }
+        ],
+        "totalResults": 30,
+        "stoppedBecause": null,
+        "finishedAt": "2026-12-10T17:25:45.547Z",
+        "http": {
+            "requests": 17,
+            "retries": 0,
+            "failures": 0,
+            "blocked": 0
+        }
+    }
+}

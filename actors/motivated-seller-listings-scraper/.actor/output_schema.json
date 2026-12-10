@@ -1,0 +1,18 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "Motivated Seller Listings Scraper output",
+    "properties": {
+        "listings": {
+            "type": "string",
+            "title": "Motivated-seller listings",
+            "description": "Scored listings (default dataset).",
+            "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+        },
+        "runSummary": {
+            "type": "string",
+            "title": "Run summary",
+            "description": "Per-location scan counts, rejections and errors.",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/RUN_SUMMARY"
+        }
+    }
+}

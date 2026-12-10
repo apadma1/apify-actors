@@ -1,0 +1,550 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "motivationScore": {
+                "type": "integer",
+                "description": "0\u2013100 motivation score"
+            },
+            "motivationLevel": {
+                "type": "string",
+                "description": "hot (60+), warm (35\u201359), mild (1\u201334), none"
+            },
+            "address": {
+                "type": ["string", "null"]
+            },
+            "city": {
+                "type": ["string", "null"]
+            },
+            "state": {
+                "type": ["string", "null"]
+            },
+            "zip": {
+                "type": ["string", "null"]
+            },
+            "listPrice": {
+                "type": ["number", "null"],
+                "description": "Current list price (USD)"
+            },
+            "priceBeforeLastCut": {
+                "type": ["number", "null"],
+                "description": "List price before the most recent cut"
+            },
+            "priceReducedAmount": {
+                "type": ["number", "null"],
+                "description": "Size of the most recent price cut (USD)"
+            },
+            "priceCutPercent": {
+                "type": ["number", "null"],
+                "description": "Most recent cut as % of the price before it"
+            },
+            "lastPriceChangeAmount": {
+                "type": ["number", "null"],
+                "description": "Most recent price change (negative = cut)"
+            },
+            "lastPriceChangeDate": {
+                "type": ["string", "null"],
+                "description": "ISO 8601"
+            },
+            "isPriceReduced": {
+                "type": "boolean"
+            },
+            "daysOnMarket": {
+                "type": ["integer", "null"],
+                "description": "Days since the listing date (or since the last price change, if earlier \u2013 relists reset the list date)"
+            },
+            "listDate": {
+                "type": ["string", "null"],
+                "description": "ISO 8601"
+            },
+            "matchedKeywords": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "motivationSignals": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "Human-readable reasons for the score"
+            },
+            "scoreBreakdown": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "integer"
+                    },
+                    "priceCut": {
+                        "type": "integer"
+                    },
+                    "daysOnMarket": {
+                        "type": "integer"
+                    },
+                    "flags": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "beds": {
+                "type": ["number", "null"]
+            },
+            "baths": {
+                "type": ["number", "null"]
+            },
+            "bathsFull": {
+                "type": ["number", "null"]
+            },
+            "bathsHalf": {
+                "type": ["number", "null"]
+            },
+            "sqft": {
+                "type": ["number", "null"]
+            },
+            "lotSqft": {
+                "type": ["number", "null"]
+            },
+            "yearBuilt": {
+                "type": ["number", "null"]
+            },
+            "pricePerSqft": {
+                "type": ["number", "null"]
+            },
+            "estimatedValue": {
+                "type": ["number", "null"],
+                "description": "Realtor.com estimate (USD)"
+            },
+            "propertyType": {
+                "type": ["string", "null"]
+            },
+            "status": {
+                "type": ["string", "null"]
+            },
+            "isPending": {
+                "type": "boolean"
+            },
+            "isForeclosure": {
+                "type": "boolean"
+            },
+            "county": {
+                "type": ["string", "null"]
+            },
+            "latitude": {
+                "type": ["number", "null"]
+            },
+            "longitude": {
+                "type": ["number", "null"]
+            },
+            "url": {
+                "type": "string",
+                "description": "Realtor.com listing URL"
+            },
+            "agentName": {
+                "type": ["string", "null"],
+                "description": "Listing agent (public listing info)"
+            },
+            "agentPhone": {
+                "type": ["string", "null"]
+            },
+            "agentEmail": {
+                "type": ["string", "null"]
+            },
+            "brokerName": {
+                "type": ["string", "null"],
+                "description": "Listing office / brokerage"
+            },
+            "officePhone": {
+                "type": ["string", "null"]
+            },
+            "mlsSource": {
+                "type": ["string", "null"]
+            },
+            "primaryPhoto": {
+                "type": ["string", "null"]
+            },
+            "photos": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "description": {
+                "type": ["string", "null"],
+                "description": "Listing remarks"
+            },
+            "tags": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "propertyId": {
+                "type": "string"
+            },
+            "listingId": {
+                "type": ["string", "null"]
+            },
+            "source": {
+                "type": "string"
+            },
+            "searchLocation": {
+                "type": ["string", "null"]
+            },
+            "changeType": {
+                "type": ["string", "null"],
+                "description": "Monitor mode: new | price_cut | null"
+            },
+            "previousPrice": {
+                "type": ["number", "null"],
+                "description": "Monitor mode: price at previous run (for price_cut)"
+            },
+            "trackedPriceHistory": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "date": {
+                            "type": "string"
+                        },
+                        "price": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "description": "Monitor mode: prices observed across runs"
+            },
+            "scrapedAt": {
+                "type": "string"
+            }
+        },
+        "required": ["motivationScore", "propertyId", "url", "source"]
+    },
+    "views": {
+        "overview": {
+            "title": "Motivated sellers",
+            "transformation": {
+                "fields": [
+                    "primaryPhoto",
+                    "motivationScore",
+                    "motivationLevel",
+                    "address",
+                    "city",
+                    "state",
+                    "zip",
+                    "listPrice",
+                    "priceCutPercent",
+                    "priceReducedAmount",
+                    "daysOnMarket",
+                    "matchedKeywords",
+                    "beds",
+                    "baths",
+                    "sqft",
+                    "yearBuilt",
+                    "agentName",
+                    "agentPhone",
+                    "url"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "primaryPhoto": {
+                        "label": "Photo",
+                        "format": "image"
+                    },
+                    "motivationScore": {
+                        "label": "Score",
+                        "format": "number"
+                    },
+                    "motivationLevel": {
+                        "label": "Level",
+                        "format": "text"
+                    },
+                    "address": {
+                        "label": "Address",
+                        "format": "text"
+                    },
+                    "city": {
+                        "label": "City",
+                        "format": "text"
+                    },
+                    "state": {
+                        "label": "State",
+                        "format": "text"
+                    },
+                    "zip": {
+                        "label": "ZIP",
+                        "format": "text"
+                    },
+                    "listPrice": {
+                        "label": "Price",
+                        "format": "number"
+                    },
+                    "priceCutPercent": {
+                        "label": "Cut %",
+                        "format": "number"
+                    },
+                    "priceReducedAmount": {
+                        "label": "Cut $",
+                        "format": "number"
+                    },
+                    "daysOnMarket": {
+                        "label": "DOM",
+                        "format": "number"
+                    },
+                    "matchedKeywords": {
+                        "label": "Keywords",
+                        "format": "array"
+                    },
+                    "beds": {
+                        "label": "Beds",
+                        "format": "number"
+                    },
+                    "baths": {
+                        "label": "Baths",
+                        "format": "number"
+                    },
+                    "sqft": {
+                        "label": "Sq ft",
+                        "format": "number"
+                    },
+                    "yearBuilt": {
+                        "label": "Built",
+                        "format": "number"
+                    },
+                    "agentName": {
+                        "label": "Agent",
+                        "format": "text"
+                    },
+                    "agentPhone": {
+                        "label": "Agent phone",
+                        "format": "text"
+                    },
+                    "url": {
+                        "label": "Listing",
+                        "format": "link"
+                    }
+                }
+            }
+        },
+        "signals": {
+            "title": "Score & price cuts",
+            "transformation": {
+                "fields": [
+                    "motivationScore",
+                    "address",
+                    "city",
+                    "listPrice",
+                    "priceBeforeLastCut",
+                    "priceReducedAmount",
+                    "priceCutPercent",
+                    "lastPriceChangeDate",
+                    "daysOnMarket",
+                    "motivationSignals",
+                    "scoreBreakdown",
+                    "changeType",
+                    "previousPrice",
+                    "url"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "motivationScore": {
+                        "label": "Score",
+                        "format": "number"
+                    },
+                    "address": {
+                        "label": "Address",
+                        "format": "text"
+                    },
+                    "city": {
+                        "label": "City",
+                        "format": "text"
+                    },
+                    "listPrice": {
+                        "label": "Price",
+                        "format": "number"
+                    },
+                    "priceBeforeLastCut": {
+                        "label": "Price before cut",
+                        "format": "number"
+                    },
+                    "priceReducedAmount": {
+                        "label": "Cut $",
+                        "format": "number"
+                    },
+                    "priceCutPercent": {
+                        "label": "Cut %",
+                        "format": "number"
+                    },
+                    "lastPriceChangeDate": {
+                        "label": "Last change",
+                        "format": "date"
+                    },
+                    "daysOnMarket": {
+                        "label": "DOM",
+                        "format": "number"
+                    },
+                    "motivationSignals": {
+                        "label": "Why it scored",
+                        "format": "array"
+                    },
+                    "scoreBreakdown": {
+                        "label": "Breakdown",
+                        "format": "object"
+                    },
+                    "changeType": {
+                        "label": "Change",
+                        "format": "text"
+                    },
+                    "previousPrice": {
+                        "label": "Previous price",
+                        "format": "number"
+                    },
+                    "url": {
+                        "label": "Listing",
+                        "format": "link"
+                    }
+                }
+            }
+        },
+        "contacts": {
+            "title": "Agent contacts",
+            "transformation": {
+                "fields": [
+                    "address",
+                    "city",
+                    "state",
+                    "zip",
+                    "motivationScore",
+                    "listPrice",
+                    "agentName",
+                    "agentPhone",
+                    "agentEmail",
+                    "brokerName",
+                    "officePhone",
+                    "url"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "address": {
+                        "label": "Address",
+                        "format": "text"
+                    },
+                    "city": {
+                        "label": "City",
+                        "format": "text"
+                    },
+                    "state": {
+                        "label": "State",
+                        "format": "text"
+                    },
+                    "zip": {
+                        "label": "ZIP",
+                        "format": "text"
+                    },
+                    "motivationScore": {
+                        "label": "Score",
+                        "format": "number"
+                    },
+                    "listPrice": {
+                        "label": "Price",
+                        "format": "number"
+                    },
+                    "agentName": {
+                        "label": "Agent",
+                        "format": "text"
+                    },
+                    "agentPhone": {
+                        "label": "Agent phone",
+                        "format": "text"
+                    },
+                    "agentEmail": {
+                        "label": "Agent email",
+                        "format": "text"
+                    },
+                    "brokerName": {
+                        "label": "Brokerage",
+                        "format": "text"
+                    },
+                    "officePhone": {
+                        "label": "Office phone",
+                        "format": "text"
+                    },
+                    "url": {
+                        "label": "Listing",
+                        "format": "link"
+                    }
+                }
+            }
+        },
+        "details": {
+            "title": "Full details",
+            "transformation": {
+                "fields": [
+                    "motivationScore",
+                    "motivationLevel",
+                    "address",
+                    "city",
+                    "state",
+                    "zip",
+                    "listPrice",
+                    "priceBeforeLastCut",
+                    "priceReducedAmount",
+                    "priceCutPercent",
+                    "lastPriceChangeAmount",
+                    "lastPriceChangeDate",
+                    "isPriceReduced",
+                    "daysOnMarket",
+                    "listDate",
+                    "matchedKeywords",
+                    "motivationSignals",
+                    "scoreBreakdown",
+                    "beds",
+                    "baths",
+                    "bathsFull",
+                    "bathsHalf",
+                    "sqft",
+                    "lotSqft",
+                    "yearBuilt",
+                    "pricePerSqft",
+                    "estimatedValue",
+                    "propertyType",
+                    "status",
+                    "isPending",
+                    "isForeclosure",
+                    "county",
+                    "latitude",
+                    "longitude",
+                    "url",
+                    "agentName",
+                    "agentPhone",
+                    "agentEmail",
+                    "brokerName",
+                    "officePhone",
+                    "mlsSource",
+                    "primaryPhoto",
+                    "photos",
+                    "description",
+                    "tags",
+                    "propertyId",
+                    "listingId",
+                    "source",
+                    "searchLocation",
+                    "changeType",
+                    "previousPrice",
+                    "trackedPriceHistory",
+                    "scrapedAt"
+                ]
+            },
+            "display": {
+                "component": "table"
+            }
+        }
+    }
+}

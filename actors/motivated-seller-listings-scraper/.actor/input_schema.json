@@ -1,0 +1,192 @@
+{
+    "title": "Motivated Seller Listings Scraper input",
+    "description": "Enter one or more US locations (ZIP code, \"City, ST\" or state). The Actor scans every for-sale listing there on Realtor.com and returns only homes with motivated-seller signals – distress keywords, price cuts, long days on market – each with an explainable 0–100 motivation score.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "locations": {
+            "title": "Locations",
+            "type": "array",
+            "editor": "stringList",
+            "sectionCaption": "Where to search",
+            "description": "US ZIP codes, \"City, ST\" or states, one per line. Examples: 46201, Indianapolis, IN, Dallas, TX, Cleveland, OH, Indiana. Big states can contain 30,000+ listings – use cities or ZIPs for faster, cheaper runs.",
+            "prefill": ["Indianapolis, IN"],
+            "default": ["Indianapolis, IN"]
+        },
+        "minMotivationScore": {
+            "title": "Minimum motivation score (0–100)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 25,
+            "sectionCaption": "Motivation filters",
+            "description": "Only return listings scoring at least this much. Score = distress keywords (up to 45) + price cut (up to 25) + days on market (up to 20) + foreclosure/investor flags (up to 10). 25 ≈ one strong keyword or a solid price cut; 50+ = multiple signals."
+        },
+        "keywords": {
+            "title": "Extra keywords",
+            "type": "array",
+            "editor": "stringList",
+            "default": [],
+            "description": "Your own phrases to look for in the listing description, on top of the built-in list (as-is, fixer upper, investor special, cash only, handyman, motivated seller, estate sale, probate, needs work, bring all offers, …). Each match adds 10 points."
+        },
+        "requireKeywordMatch": {
+            "title": "Require a keyword match",
+            "type": "boolean",
+            "default": false,
+            "description": "Only return listings whose description matches at least one keyword – a built-in motivated-seller phrase or one of your extra keywords. Turn on to skip listings that only qualify through price cuts or days on market."
+        },
+        "excludeKeywords": {
+            "title": "Exclude keywords",
+            "type": "array",
+            "editor": "stringList",
+            "default": [],
+            "description": "Drop listings whose description contains any of these words, e.g. 55+, auction, timeshare, land lease."
+        },
+        "minDaysOnMarket": {
+            "title": "Minimum days on market",
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "unit": "days",
+            "description": "Only return listings that have been listed at least this many days. 0 = no limit."
+        },
+        "onlyPriceReduced": {
+            "title": "Only price-reduced listings",
+            "type": "boolean",
+            "default": false,
+            "description": "Only return listings that have had a price cut."
+        },
+        "minPriceCutPercent": {
+            "title": "Minimum price cut (%)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 90,
+            "default": 0,
+            "unit": "%",
+            "description": "Only return listings whose most recent price cut was at least this % of the price before it. 0 = no limit."
+        },
+        "minPriceCutAmount": {
+            "title": "Minimum price cut ($)",
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "unit": "USD",
+            "description": "Only return listings whose most recent price cut was at least this many dollars. 0 = no limit."
+        },
+        "minPrice": {
+            "title": "Minimum list price ($)",
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "unit": "USD",
+            "sectionCaption": "Property filters",
+            "description": "0 = no minimum."
+        },
+        "maxPrice": {
+            "title": "Maximum list price ($)",
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "unit": "USD",
+            "description": "0 = no maximum."
+        },
+        "minBeds": {
+            "title": "Minimum bedrooms",
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "0 = any."
+        },
+        "propertyTypes": {
+            "title": "Property types",
+            "type": "array",
+            "editor": "select",
+            "default": [],
+            "description": "Leave empty for all types.",
+            "items": {
+                "type": "string",
+                "enum": ["single_family", "multi_family", "condos", "townhomes", "mobile", "farm", "land"],
+                "enumTitles": ["Single family", "Multi family", "Condo", "Townhome", "Mobile / manufactured", "Farm", "Land"]
+            }
+        },
+        "includePending": {
+            "title": "Include pending / contingent",
+            "type": "boolean",
+            "default": false,
+            "description": "By default listings already under contract are skipped."
+        },
+        "onlyNewOrPriceCut": {
+            "title": "Monitor mode: only new listings & new price cuts",
+            "type": "boolean",
+            "default": false,
+            "sectionCaption": "Monitoring",
+            "description": "Remembers what previous runs returned (in a named key-value store) and only outputs listings that are new or whose price dropped since then. The first run returns everything as a baseline. Ideal for a daily schedule."
+        },
+        "monitorId": {
+            "title": "Monitor ID",
+            "type": "string",
+            "editor": "textfield",
+            "default": "",
+            "description": "Optional name to keep several independent monitors apart, e.g. \"indy-flips\"."
+        },
+        "maxResultsPerLocation": {
+            "title": "Max results per location",
+            "type": "integer",
+            "minimum": 0,
+            "default": 500,
+            "sectionCaption": "Limits & output",
+            "description": "Stop saving after this many matching listings per location. 0 = unlimited."
+        },
+        "maxTotalResults": {
+            "title": "Max total results",
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Hard cap across all locations. 0 = unlimited."
+        },
+        "maxListingsToScanPerLocation": {
+            "title": "Max listings to scan per location",
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 10000,
+            "default": 10000,
+            "description": "How many for-sale listings to check per location, cheapest first (Realtor.com returns at most ~10,000 per search). Scanning is free – you only pay for listings that match."
+        },
+        "maxPhotos": {
+            "title": "Photos per listing",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50,
+            "default": 10,
+            "description": "Number of photo URLs to include (1024×768)."
+        },
+        "includeDescription": {
+            "title": "Include full description",
+            "type": "boolean",
+            "default": true,
+            "description": "Include the listing remarks text in the output."
+        },
+        "maxRequestsPerMinute": {
+            "title": "Max requests per minute",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300,
+            "default": 60,
+            "sectionCaption": "Advanced",
+            "description": "Rate limit for Realtor.com requests. Each request returns up to 200 listings."
+        },
+        "proxyConfiguration": {
+            "title": "Proxy configuration",
+            "type": "object",
+            "editor": "proxy",
+            "default": {
+                "useApifyProxy": false
+            },
+            "prefill": {
+                "useApifyProxy": false
+            },
+            "description": "Usually not needed. If Realtor.com blocks the Actor's IP it automatically retries through Apify Proxy."
+        }
+    },
+    "required": ["locations"]
+}

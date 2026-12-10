@@ -18,15 +18,18 @@ Each Actor turns a public website or API into clean, structured data (JSON, CSV,
 
 ## ✨ About
 
-This repository is maintained by [Anish Padma](https://github.com/apadma1). It focuses on **small, reliable, low-maintenance Actors that use public data only**: no logins, no personal data and no heavily bot-protected sites. Every Actor is a self-contained project with its own input/output schemas, tests and Store README, and a GitHub Actions workflow checks all of them on every push and pull request.
+This repository is maintained by [Anish Padma](https://github.com/apadma1). It focuses on **small, reliable, low-maintenance Actors that use public data only**: no logins, no private data and no heavily bot-protected sites. Every Actor is a self-contained project with its own input/output schemas, tests and Store README, and a GitHub Actions workflow checks all of them on every push and pull request.
 
 ## 📦 Actors
 
-| Actor                                                           | Description                                                                                                                                                                                                                                                                                                           | Status                                                                                                                                                               |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Career Site Jobs Scraper**](actors/career-site-jobs-scraper) | Scrapes open jobs from company career sites on **Workday, Greenhouse, Lever, Ashby, SmartRecruiters and Workable**. Output is normalized (salary ranges, locations, remote flag, posted date, full description). It can auto-detect the ATS from a company's own careers page and has a "new jobs only" monitor mode. | 🔒 Uploaded to Apify as [`anishp2008/career-site-jobs-scraper`](https://console.apify.com/actors/LKy6LGPBpC5QcW8gj). Private for now, coming soon to the Apify Store |
+| Actor                                                                             | Description                                                                                                                                                                                                                                                                                                                            | Status                                                                                                                                                               |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [**Career Site Jobs Scraper**](actors/career-site-jobs-scraper)                   | Scrapes open jobs from company career sites on **Workday, Greenhouse, Lever, Ashby, SmartRecruiters and Workable**. Output is normalized (salary ranges, locations, remote flag, posted date, full description). It can auto-detect the ATS from a company's own careers page and has a "new jobs only" monitor mode.                  | 🔒 Uploaded to Apify as [`anishp2008/career-site-jobs-scraper`](https://console.apify.com/actors/LKy6LGPBpC5QcW8gj). Private for now, coming soon to the Apify Store |
+| [**Motivated Seller Listings Scraper**](actors/motivated-seller-listings-scraper) | Finds **motivated-seller homes for sale** (as-is, fixer upper, investor special, cash only, estate sale, price cuts, long days on market) in any US city, ZIP or state. Each listing gets an explainable 0–100 motivation score, price-cut data, agent contact and photos. Monitor mode returns only new listings and new price drops. | 🧪 Built and tested ([test report](docs/tests/motivated-seller-listings-scraper-TEST_REPORT.md)). Apify upload next                                                  |
 
 ## 🗺️ Roadmap
+
+- [x] **Motivated seller real estate listings**: as-is / fixer-upper / price-cut homes with a motivation score
 
 Planned Actors, based on [niche research](docs/BUILD_LOG.md) of the Apify Store:
 
@@ -56,15 +59,18 @@ Results are written to `storage/datasets/default/`. You can also put input in `s
 .
 ├── .github/                  # CI workflow, Dependabot, issue & PR templates
 ├── actors/
-│   └── career-site-jobs-scraper/
+│   ├── career-site-jobs-scraper/
+│   │   └── …                 # same layout as below
+│   └── motivated-seller-listings-scraper/
 │       ├── .actor/           # actor.json, input/dataset/output schemas, Dockerfile
 │       ├── src/              # source code (HTTP client, ATS detection, adapters)
-│       ├── test/             # unit tests (node:test)
+│       ├── test/             # unit tests (node:test); test/live = opt-in live tests
 │       ├── samples/          # sample input, output and run summary
 │       ├── PRICING.md        # proposed pay-per-event pricing
 │       └── README.md         # Apify Store listing
 ├── docs/
-│   └── BUILD_LOG.md          # dated development log
+│   ├── BUILD_LOG.md          # dated development log
+│   └── tests/                # per-Actor test reports
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 └── LICENSE

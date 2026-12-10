@@ -1,0 +1,20 @@
+{
+    "actorSpecification": 1,
+    "name": "motivated-seller-listings-scraper",
+    "title": "Motivated Seller Listings Scraper – As-Is, Fixer Upper, Price Cuts",
+    "description": "Find motivated-seller homes for sale in any US city, ZIP or state: as-is, fixer upper, investor special, cash only, estate sale, price cuts and long days on market. Every listing gets an explainable 0–100 motivation score, agent contact, photos and price-cut data. Monitor mode returns only new listings and new price drops.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "meta": {
+        "templateId": "js-empty"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "./Dockerfile",
+    "defaultMemoryMbytes": 512,
+    "minMemoryMbytes": 256,
+    "maxMemoryMbytes": 2048
+}

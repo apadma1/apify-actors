@@ -1,0 +1,29 @@
+{
+    "name": "motivated-seller-listings-scraper",
+    "version": "1.0.0",
+    "description": "Find motivated-seller homes for sale (as-is, fixer upper, price cuts, long days on market) with an explainable motivation score.",
+    "type": "module",
+    "main": "src/main.js",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "start": "node src/main.js",
+        "test": "node --test test/*.test.js",
+        "test:live": "LIVE=1 node --test test/live/*.test.js",
+        "lint": "eslint .",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "license": "MIT",
+    "dependencies": {
+        "apify": "^4.0.0",
+        "undici": "^8.14.1"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.16.0",
+        "globals": "^17.15.0",
+        "prettier": "^3.10.2"
+    }
+}

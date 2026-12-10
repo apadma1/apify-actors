@@ -1,0 +1,15 @@
+{
+    "locations": [
+        "Dallas, TX",
+        "Cleveland, OH"
+    ],
+    "requireKeywordMatch": true,
+    "minPriceCutPercent": 3,
+    "propertyTypes": [
+        "single_family",
+        "multi_family"
+    ],
+    "maxPrice": 400000,
+    "maxResultsPerLocation": 15,
+    "maxPhotos": 5
+}
