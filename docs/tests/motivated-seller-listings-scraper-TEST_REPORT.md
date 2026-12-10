@@ -1,6 +1,6 @@
 # Test report: motivated-seller-listings-scraper
 
-**Rule for this Actor:** test the backend and front end and log the results **before** anything is uploaded to Apify. Everything in sections 1–4 was run and passed before the first commit and before `apify push`. Section 5 (Apify platform) is appended after the upload.
+**Rule for this Actor:** test the backend and front end and log the results **before** anything is uploaded to Apify. Everything in sections 1–4 was run and passed before the first commit and before `apify push`. Section 5 (Apify platform) was appended after the upload.
 
 ## Environment
 
@@ -150,6 +150,28 @@ Blocked and rate-limited responses (403/429), retries with backoff, Retry-After,
 
 Issue found and fixed during these runs: with `requireKeywordMatch` on, custom `keywords` used to _replace_ the built-in phrases, which returned 0 results and would confuse users. Now any built-in or custom keyword counts.
 
+## 5. Apify platform (after the test log was committed and CI was green)
+
+Test log commit: [`5780401`](https://github.com/apadma1/apify-actors/commit/57804019eb52d4bdf05fbe4a67afb87d23bbfbd2), CI [run 48605044647](https://github.com/apadma1/apify-actors/actions/runs/48605044647) ✅. Then:
+
+| Step                   | Result                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apify push` (private) | ✅ Actor [`anishp2008/motivated-seller-listings-scraper`](https://console.apify.com/actors/J83SCdDRs8q8EjdUj), build 1.0.1 succeeded and is tagged `latest`. The first two push attempts were rejected by the platform (title > 63 chars, description > 300 chars). Both were shortened, and `schemas.test.js` now enforces those limits. |
+| Store settings         | SEO title/description set, categories Real estate + Lead generation, example input (Indianapolis + Dallas, score ≥ 35, 50 per location), default run options 512 MB / 3600 s. **Pricing not set, Actor not published** (payout setup pending).                                                                                            |
+| Visibility             | Private (`isPublic: false`)                                                                                                                                                                                                                                                                                                               |
+
+Platform runs (Apify datacenter, **no proxy**):
+
+| Run                                                                                            | Input                                                 | Status       | Locations (available → scanned → saved)                 | Requests / retries / blocked | Run time | Compute units                                  |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------ | ------------------------------------------------------- | ---------------------------- | -------- | ---------------------------------------------- |
+| [edAHKkHLRnsiLr4wJ](https://console.apify.com/actors/J83SCdDRs8q8EjdUj/runs/edAHKkHLRnsiLr4wJ) | Prefilled: Indianapolis, IN                           | ✅ SUCCEEDED | 4,836 → 4,799 → 500 (cap)                               | 25 / 0 / 0                   | 65 s     | 0.0091 CU (≈ $0.0027 incl. 500 dataset writes) |
+| [BxntYFFTLFsPewRQk](https://console.apify.com/actors/J83SCdDRs8q8EjdUj/runs/BxntYFFTLFsPewRQk) | Sample input: Dallas, TX + Cleveland, OH with filters | ✅ SUCCEEDED | Dallas 1,550 → 1,545 → 15; Cleveland 1,788 → 1,777 → 15 | 17 / 0 / 0                   | 28 s     | 0.0038 CU                                      |
+
+- Realtor.com did **not** block Apify datacenter IPs. The automatic Apify Proxy fallback was never needed.
+- The dataset's `overview` view returned exactly the 19 columns defined in `dataset_schema.json` (photo, score, level, address, city, state, ZIP, price, cut %, cut $, DOM, keywords, beds, baths, sqft, built, agent, agent phone, URL).
+- The prefilled run finishes in about 1 minute with a non-empty dataset, well within the Store's daily QA limit (5 minutes).
+- Cosmetic: the run's final status message in the API still reads "Saved N listings so far…" instead of the "Done: …" exit message.
+
 ## Known limitations
 
 - **Single source (Realtor.com).** If Realtor.com changes or blocks its search API, the Actor stops working until it's updated. Redfin's public GIS endpoint works as a fallback candidate but isn't implemented. Zillow was rejected because of heavy bot protection.
@@ -157,5 +179,5 @@ Issue found and fixed during these runs: with `requireKeywordMatch` on, custom `
 - **Days on market** comes from the list date, which resets on relists. When a price change predates the list date, the earlier date is used. Some MLSs publish no list date (Cleveland: 43% filled), so those listings can't earn DOM points.
 - **~1–2% of listings may be missed** in very large markets, because of ties in the sort order (Dallas: 92 duplicates out of 5,515). Searches are capped at ~10,000 listings, so use cities or ZIPs rather than big states.
 - Keyword matching is regex-based on English remarks. It can produce false positives (e.g. "investor" in an unrelated sentence) and miss creative phrasing. Every point is listed in `motivationSignals` so users can judge for themselves.
-- Not yet tested from Apify datacenter IPs. The Actor falls back to Apify Proxy automatically on a 403/429 (section 5 will confirm).
+- Works from Apify datacenter IPs today (section 5). If Realtor.com starts blocking, the Actor falls back to Apify Proxy automatically on a 403/429. Residential proxy would add cost.
 - Agent contact fields are business contact details from public listings. Users must follow TCPA/CAN-SPAM/DNC rules when contacting agents.

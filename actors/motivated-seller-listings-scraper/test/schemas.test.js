@@ -37,7 +37,12 @@ test('actor.json points at files that exist and matches package.json', () => {
     for (const f of [actor.input, actor.output, actor.storages.dataset, actor.dockerfile]) {
         assert.ok(existsSync(new URL('.actor/' + f.replace('./', ''), root)), f);
     }
-    assert.ok(actor.description.length >= 100 && actor.description.length <= 400);
+    // Apify platform limits (apify push rejects longer values)
+    assert.ok(actor.title.length <= 63, 'title must be <= 63 chars, got ' + actor.title.length);
+    assert.ok(
+        actor.description.length >= 100 && actor.description.length <= 300,
+        'description must be 100-300 chars, got ' + actor.description.length,
+    );
 });
 
 test('input schema: every field is well-formed for the Apify form', () => {

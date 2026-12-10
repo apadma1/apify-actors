@@ -90,3 +90,9 @@ Rejected: Product Hunt (Cloudflare challenge, HTTP 403), Yelp/G2/Indeed (heavy b
 - **Built:** `actors/motivated-seller-listings-scraper`. Includes location parsing (ZIP / City, ST / state), a rate-limited HTTP client with retries and automatic Apify Proxy fallback on 403/429, an explainable scoring engine, filters, monitor mode with tracked price history, 4 dataset views, a Store README and PRICING.md (proposed $0.003 per matched listing).
 - **Bug caught by live tests:** the default Realtor.com sort reshuffles between pages, and sorting by list date alone lost 28% of Cleveland (null list dates). Fixed with price-then-date sorting; coverage is now 98.3–99.3% per market.
 - **Tests (before any upload):** 52/52 unit tests (Node 22 and 24); 8/8 live tests. Live full scans: Indianapolis 4,801 listings → 850 matches; Dallas 5,423 → 1,020; Cleveland 2,116 → 279; ZIP 46201 357 → 99. Zero blocks or retries. 9/9 local `apify run` scenarios, schema validation, README lint. Full log: [`docs/tests/motivated-seller-listings-scraper-TEST_REPORT.md`](tests/motivated-seller-listings-scraper-TEST_REPORT.md).
+
+## 2026-12-10 — Actor #2 uploaded to Apify (private) and tested on the platform
+
+- After the test log commit (`5780401`) passed CI, ran `apify push`: [`anishp2008/motivated-seller-listings-scraper`](https://console.apify.com/actors/J83SCdDRs8q8EjdUj), build 1.0.1. The platform enforces title ≤ 63 and description ≤ 300 characters; both were shortened and are now unit-tested.
+- Platform runs with no proxy: prefilled Indianapolis run (4,799 scanned → 500 saved, 65 s, 0.009 CU) and Dallas + Cleveland with filters (30 saved, 28 s, 0.004 CU). Zero blocks or retries.
+- Store settings: SEO title/description, categories Real estate + Lead generation, example input, 512 MB / 3600 s defaults. Pricing ($0.003 per listing proposed in PRICING.md) and publishing wait for payout setup.
