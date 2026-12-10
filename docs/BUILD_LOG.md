@@ -2,6 +2,14 @@
 
 A dated log of what was explored, decided and built in this project.
 
+## 2026-12-10 — Audit: remote-only filter and monitor state
+
+- Re-ran `npm ci`, ESLint, Prettier, `node --check`, unit tests and `apify-cli validate-schema` for both Actors. Before the fixes: career site 35/35, motivated seller 52/52. Schemas valid. `npm audit` still reports 8 moderate issues in `css-what` via `apify` → Crawlee → Cheerio. The Actors do not parse CSS, and the only npm fix is downgrading `apify` to 2.3.2, which would break the SDK v4 code. Left as-is.
+- Live probes (2 jobs each, descriptions on): Greenhouse/Airbnb, Lever/Palantir, Ashby/OpenAI, Workday/Salesforce, SmartRecruiters/Ubisoft, Workable/Hugging Face. 12 jobs, 12 requests, 0 failures. Linear careers auto-detected as Ashby; Figma careers as Greenhouse. Realtor.com ZIP 46201: 364 listings available, 12 of the first 40 scored ≥ 25, agent and photo present. `NotARealCity, ZZ` returned location-not-found and did not throw.
+- **Bug:** Ashby's OpenAI board returns `workplaceType: "hybrid"` with `isRemote: true`. **Remote jobs only** used `isRemote`, so hybrid roles were kept. The filter now requires a remote workplace when the ATS names one.
+- **Bug:** motivated-seller monitor mode wrote every scanned listing into the seen-state, including ones rejected by the score filter, and it did not save that state at all when `maxTotalResults` or the spend limit stopped the run. Returned listings are now remembered even when a cap stops the run; filtered and over-cap listings are not.
+- Dependabot PRs #1 (`actions/setup-node` 4 → 7) and #2 (`actions/checkout` 4 → 7) are still open. CI on v4 is green. PR #5 (undici 8.14.1) is already on `main`.
+
 ## 2026-12-10 — Audit: both Actors, live ATS runs, detail-fetch cap
 
 - **Install / CI steps locally:** `npm ci`, ESLint, Prettier, `node --check`, unit tests and `apify-cli validate-schema` passed for both Actors before any code change (career site 18/18, motivated seller 52/52). Latest GitHub CI on `main` was green.

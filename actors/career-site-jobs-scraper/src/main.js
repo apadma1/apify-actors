@@ -3,6 +3,7 @@ import { Actor, log } from 'apify';
 import { HttpClient, mapLimit } from './http.js';
 import { parseSource, detectAtsInHtml, sourceKey, SUPPORTED_ATS } from './detect.js';
 import { ADAPTERS } from './ats.js';
+import { matchesJobFilters, normalizeJobFilters } from './filters.js';
 
 const CHARGE_EVENT = 'job';
 const MONITOR_STORE = 'career-site-jobs-monitor';
@@ -14,11 +15,6 @@ try {
     const input = (await Actor.getInput()) ?? {};
     const {
         careerSiteUrls = [],
-        keywords = [],
-        excludeKeywords = [],
-        locations = [],
-        remoteOnly = false,
-        postedWithinDays = 0,
         maxJobsPerCompany = 200,
         maxTotalJobs = 0,
         includeDescription = true,
@@ -50,33 +46,7 @@ try {
     const http = new HttpClient({ proxyConfiguration: proxy, maxConcurrency, maxRequestsPerMinute });
 
     // ---------- Filters ----------
-    const lc = (arr) =>
-        (Array.isArray(arr) ? arr : String(arr || '').split(',')).map((s) => String(s).trim().toLowerCase()).filter(Boolean);
-    const kw = lc(keywords);
-    const exKw = lc(excludeKeywords);
-    const locs = lc(locations);
-    const cutoff = postedWithinDays > 0 ? Date.now() - postedWithinDays * 86_400_000 : null;
-
-    /** lenient = list-level check where some fields may still be unknown. */
-    function accept(job, lenient = true) {
-        const hay = ((job.title || '') + ' ' + (job.department || '') + ' ' + (job.team || '')).toLowerCase();
-        if (kw.length && !kw.some((k) => hay.includes(k))) return false;
-        if (exKw.length && exKw.some((k) => (job.title || '').toLowerCase().includes(k))) return false;
-        if (locs.length) {
-            const lh = [job.location, ...(job.locations || []), job.country, job.workplaceType].filter(Boolean).join(' | ').toLowerCase();
-            if (!locs.some((l) => lh.includes(l))) return false;
-        }
-        if (remoteOnly) {
-            const remote = job.isRemote === true || job.workplaceType === 'remote';
-            if (!remote && !(lenient && job.isRemote === null && job.workplaceType === null)) return false;
-        }
-        if (cutoff && job.postedAt) {
-            // Workday dates like "30+ days ago" are approximate; give them one day of slack.
-            const slack = job.postedAtIsApproximate ? 86_400_000 : 0;
-            if (new Date(job.postedAt).getTime() + slack < cutoff) return false;
-        }
-        return true;
-    }
+    const filters = normalizeJobFilters(input);
 
     // ---------- Monitoring state ----------
     const monitorStore = onlyNewJobs ? await Actor.openKeyValueStore(MONITOR_STORE) : null;
@@ -141,15 +111,15 @@ try {
             log,
             includeDescription,
             includeHtml: includeDescription && includeDescriptionHtml,
-            accept: (job) => accept(job, true),
-            searchTerms: src.ats === 'workday' ? kw : [],
+            accept: (job) => matchesJobFilters(job, filters, true),
+            searchTerms: src.ats === 'workday' ? filters.keywords : [],
             detailConcurrency: Math.max(1, Math.min(5, maxConcurrency)),
             shouldStop: () => shouldStopAll() || (maxJobsPerCompany > 0 && count >= maxJobsPerCompany),
         };
         try {
             for await (const job of ADAPTERS[src.ats](src, ctx)) {
                 if (ctx.shouldStop()) break;
-                if (!accept(job, false)) continue;
+                if (!matchesJobFilters(job, filters, false)) continue;
                 const id = job.ats + ':' + job.companySlug + ':' + job.jobId;
                 if (seenNow.has(id)) continue;
                 seenNow.add(id);

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **career-site-jobs-scraper**: **Remote jobs only** treated Ashby and SmartRecruiters hybrid roles as remote, because those feeds set `isRemote: true` on hybrid jobs. The filter now follows the workplace type (`remote` / `hybrid` / `onsite`) and falls back to the remote flag only when the workplace is unknown. Keyword, location and posted-within filters are covered by unit tests.
+- **motivated-seller-listings-scraper**: monitor mode recorded every scanned listing, including ones that failed the score or keyword filters, so a home that later crossed the score threshold was treated as already seen and never returned. It also skipped saving monitor state when `maxTotalResults` or the spend limit stopped the run, so the next run returned (and charged for) the same listings. State is now saved for listings that were actually returned, including when a cap stops the run early. Listings that were filtered out or that fell past a cap stay unmarked.
 - **career-site-jobs-scraper**: Workday and SmartRecruiters fetched every job detail on a page (20 and 100 postings) before `maxJobsPerCompany` could stop the run. A 2-job SmartRecruiters run downloaded the whole first page and took about 100 seconds. Detail requests now stop between batches once the cap is reached. Adapter and input-schema tests cover the cap and the Apify form.
 
 ### Added
