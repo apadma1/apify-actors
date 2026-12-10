@@ -67,4 +67,11 @@ Rejected: Product Hunt (Cloudflare challenge, HTTP 403), Yelp/G2/Indeed (heavy b
 ## 2026-12-09 — Polished Apify Store README
 
 - Rewrote `actors/career-site-jobs-scraper/README.md` following Apify's [README best practices](https://docs.apify.com/actors/publishing/actor-readme): top-level section headings start at H2 (the Store page already shows the Actor name as H1), keyword-led headings, input and output tables, a real sample output, monitor-mode explanation, tiered pay-per-event pricing phrased so it's accurate before pricing is configured, integrations, FAQ (including legality and limits) and a support link to GitHub issues.
-- Pushed with the Apify CLI: build 1.0.2 succeeded. The new README was verified through the API on that build. The Actor is still private and no pricing was set.
+- Pushed with the Apify CLI: build 1.0.3 (after a Prettier fix) succeeded. The new README was verified through the API on that build. The Actor is still private and no pricing was set.
+
+## 2026-12-10 — GitHub redesign, Dependabot review, platform re-test
+
+- **GitHub login check:** the authenticated GitHub account still reports `apadma1`, and `github.com/anishp2008` returns 404, so all `apadma1` links were left unchanged.
+- **Repository README redesigned:** centered header, shields.io badges, About, Actors table with status (private, coming soon to the Apify Store), roadmap (Shopify App Store, US government contracts & grants, Google Ads Transparency, Chrome Web Store), quick start, repository structure, development workflow commands, contributing and license.
+- **Changelog:** the Unreleased entry about the Store README now says build 1.0.3 (the Prettier fix), instead of 1.0.2.
+- **Dependabot:** tested #4 (ESLint 9 → 10, dev-dependencies) and #5 (undici 7 → 8) locally; outcomes are recorded below once merged.
