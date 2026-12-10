@@ -6,7 +6,7 @@ import { normalizeInput, rejectReason } from './filters.js';
 import { searchListings, SearchError } from './realtor.js';
 import { normalizeRealtor } from './normalize.js';
 import { scoreListing, KEYWORD_SIGNALS, customKeywordMatchers } from './scoring.js';
-import { diffListing, mergeState, historyToOutput } from './monitor.js';
+import { diffListing, mergeState, historyToOutput, monitorDecision, trackMonitorListing, shouldPersistMonitorState } from './monitor.js';
 
 const CHARGE_EVENT = 'listing';
 const MONITOR_STORE = 'motivated-seller-monitor';
@@ -171,27 +171,16 @@ async function run() {
                         entry.scanned++;
                         const l = normalizeRealtor(raw, { now, maxPhotos: o.maxPhotos, searchLocation: loc.input });
                         const s = scoreListing(l, { matchers, now });
-                        let diff = null;
-                        if (prevState) {
-                            diff = diffListing(prevState[l.propertyId], l.listPrice, nowIso);
-                            stateUpdates[l.propertyId] = diff.entry;
-                        }
+                        const diff = prevState ? diffListing(prevState[l.propertyId], l.listPrice, nowIso) : null;
                         const reason = rejectReason({ ...l, ...s }, o);
-                        if (reason) {
-                            entry.rejected[reason] = (entry.rejected[reason] || 0) + 1;
-                            continue;
-                        }
-                        if (diff && !diff.changeType) {
-                            entry.rejected.alreadySeen = (entry.rejected.alreadySeen || 0) + 1;
-                            continue;
-                        }
-                        if (o.maxResultsPerLocation && count >= o.maxResultsPerLocation) {
-                            // Over the per-location cap: don't mark as seen, so monitor mode returns it next time.
-                            if (prevState) {
-                                if (prevState[l.propertyId]) stateUpdates[l.propertyId] = prevState[l.propertyId];
-                                else delete stateUpdates[l.propertyId];
-                            }
-                            entry.rejected.overLimit = (entry.rejected.overLimit || 0) + 1;
+                        const overCap = !!(o.maxResultsPerLocation && count >= o.maxResultsPerLocation);
+                        const decision = monitorDecision({ diff, reject: reason, overCap });
+                        if (reason) entry.rejected[reason] = (entry.rejected[reason] || 0) + 1;
+                        else if (diff && !diff.changeType) entry.rejected.alreadySeen = (entry.rejected.alreadySeen || 0) + 1;
+                        else if (overCap) entry.rejected.overLimit = (entry.rejected.overLimit || 0) + 1;
+                        if (!decision.emit) {
+                            // Not returned: don't record a price the user never saw. A previous snapshot stays put.
+                            trackMonitorListing(stateUpdates, prevState, l.propertyId, diff?.entry, decision.mode);
                             continue;
                         }
                         const record = toOutput(l, s, {
@@ -204,6 +193,7 @@ async function run() {
                         const charge = await Actor.pushData(record, CHARGE_EVENT);
                         count++;
                         total++;
+                        trackMonitorListing(stateUpdates, prevState, l.propertyId, diff?.entry, decision.mode);
                         if (charge?.eventChargeLimitReached) {
                             stopAll = true;
                             summary.stoppedBecause = 'Maximum cost per run reached';
@@ -227,7 +217,7 @@ async function run() {
                 }
             }
             entry.results = count;
-            if (monitorStore && entry.status === 'ok' && !stopAll) {
+            if (monitorStore && shouldPersistMonitorState(entry.status)) {
                 await monitorStore.setValue(stateKey(loc), mergeState(prevState, stateUpdates));
             }
             log.info(

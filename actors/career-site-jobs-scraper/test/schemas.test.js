@@ -17,7 +17,7 @@ const output = readJson('.actor/output_schema.json');
 const pkg = readJson('package.json');
 const sample = readJson('samples/sample-output.json');
 const readme = readFileSync(new URL('README.md', root), 'utf8');
-const mainSrc = readFileSync(new URL('src/main.js', root), 'utf8');
+const mainSrc = ['main.js', 'filters.js'].map((f) => readFileSync(new URL('src/' + f, root), 'utf8')).join('\n');
 const BT = String.fromCharCode(96);
 
 const EDITORS = {
@@ -68,7 +68,7 @@ test('prefilled career-site URLs parse as supported boards', () => {
     assert.ok(defaults.length > 0 && defaults.every((url) => parseSource(url)?.ats && parseSource(url).ats !== 'unknown'));
 });
 
-test('every input field is read by main.js and documented in the README', () => {
+test('every input field is read by the code and documented in the README', () => {
     for (const name of Object.keys(input.properties)) {
         assert.ok(mainSrc.includes(name), name + ' is never read by src/main.js');
         assert.ok(readme.includes(BT + name + BT), name + ' is not documented in README.md');
