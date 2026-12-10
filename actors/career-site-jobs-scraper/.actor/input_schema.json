@@ -51,7 +51,7 @@
             "title": "Max jobs per career site",
             "type": "integer",
             "minimum": 0,
-            "description": "Stop after this many jobs per career site. 0 = no limit. Keeps costs predictable on huge boards.",
+            "description": "Stop after this many jobs per career site. 0 = no limit. On Workday and SmartRecruiters this also stops the extra per-job description requests, so a small cap stays fast.",
             "default": 200,
             "prefill": 20
         },
@@ -77,7 +77,7 @@
         "onlyNewJobs": {
             "title": "Monitor mode: only new jobs",
             "type": "boolean",
-            "description": "Remember the jobs already returned (in a named key-value store in your account) and output only jobs not seen in earlier runs. Schedule the Actor daily to get a feed of new postings. The first run returns everything.",
+            "description": "Remember jobs already returned (in a named key-value store) and output only jobs that were not returned before. Your per-site and total caps still apply. The first run returns current jobs up to those caps; later runs skip jobs already returned, and skipped jobs do not count against the cap. Schedule daily for a feed of new postings.",
             "default": false,
             "sectionCaption": "Monitoring"
         },

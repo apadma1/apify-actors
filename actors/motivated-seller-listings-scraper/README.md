@@ -194,7 +194,7 @@ A `RUN_SUMMARY` record in the key-value store lists, per location, how many list
 
 ### 🔔 Monitor mode: only new listings and new price drops
 
-Turn on `onlyNewOrPriceCut` and schedule the Actor (e.g. every morning). The first run saves everything that matches as a baseline. After that, each run returns only listings that are **new**, or whose **price dropped** since the previous run (`changeType: "price_cut"`, with `previousPrice`). Use `monitorId` to run several independent monitors.
+Turn on `onlyNewOrPriceCut` and schedule the Actor (e.g. every morning). The first run saves matching listings up to your caps and remembers them. Listings past a cap are not marked as seen, so a later run can still return them. After a listing has been returned, later runs include it only when its **price dropped** (`changeType: "price_cut"`, with `previousPrice`). Use `monitorId` to run several independent monitors.
 
 ### 💵 Pricing
 
