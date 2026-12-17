@@ -36,7 +36,7 @@
         "remoteOnly": {
             "title": "Remote jobs only",
             "type": "boolean",
-            "description": "Keep only jobs marked as remote by the ATS (or with 'Remote' in the location).",
+            "description": "Keep only jobs whose workplace is remote. Hybrid and on-site jobs are excluded, even when the ATS also sets a remote flag (Ashby and SmartRecruiters do this for hybrid roles). Jobs with 'Remote' in the location are included.",
             "default": false
         },
         "postedWithinDays": {

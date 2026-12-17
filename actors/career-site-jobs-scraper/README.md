@@ -58,7 +58,7 @@ If a page doesn't use one of the supported systems (for example iCIMS, Taleo or 
 | `keywords`               | array   | `[]`            | Keep jobs whose title, department or team contains any of these words. On Workday they're also sent as the site's own search.      |
 | `excludeKeywords`        | array   | `[]`            | Drop jobs whose title contains any of these words.                                                                                 |
 | `locations`              | array   | `[]`            | Keep jobs whose location, country or workplace type contains any of these strings.                                                 |
-| `remoteOnly`             | boolean | `false`         | Keep only remote jobs.                                                                                                             |
+| `remoteOnly`             | boolean | `false`         | Keep only jobs whose workplace is remote. Hybrid and on-site jobs are excluded, even if the ATS also sets a remote flag.           |
 | `postedWithinDays`       | integer | `0`             | Keep jobs posted in the last N days. 0 turns the filter off.                                                                       |
 | `maxJobsPerCompany`      | integer | `200`           | Maximum jobs per career site. 0 = no limit. On Workday and SmartRecruiters this also stops the extra per-job description requests. |
 | `maxTotalJobs`           | integer | `0`             | Maximum jobs for the whole run. 0 = no limit.                                                                                      |
@@ -132,24 +132,24 @@ This is a real result from a test run (Ashby / OpenAI). The description is short
 
 #### Output fields
 
-| Field                                                                      | Description                                                                                                      |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `ats`                                                                      | Source system: `workday`, `greenhouse`, `lever`, `ashby`, `smartrecruiters` or `workable`.                       |
-| `company`, `companySlug`                                                   | Company name and the board identifier. Lever and Ashby feeds don't include a display name, so the slug is used.  |
-| `jobId`, `requisitionId`                                                   | Job ID and requisition number, when available.                                                                   |
-| `title`                                                                    | Job title.                                                                                                       |
-| `department`, `team`                                                       | Department and team.                                                                                             |
-| `location`, `locations`                                                    | Primary location and all listed locations.                                                                       |
-| `country`                                                                  | Country (ISO code or name, depending on the ATS).                                                                |
-| `workplaceType`, `isRemote`                                                | `remote`, `hybrid`, `onsite` or `null`, plus a boolean remote flag.                                              |
-| `employmentType`                                                           | For example Full-time or Part-time.                                                                              |
-| `postedAt`, `postedAtIsApproximate`                                        | ISO 8601 posting date. The flag is `true` when only a relative Workday date ("Posted 3 Days Ago") was available. |
-| `updatedAt`                                                                | Last-updated date (Greenhouse).                                                                                  |
-| `salaryMin`, `salaryMax`, `salaryCurrency`, `salaryInterval`, `salaryText` | Salary range, when published.                                                                                    |
-| `jobUrl`, `applyUrl`                                                       | Public job page and application link.                                                                            |
-| `description`, `descriptionHtml`                                           | Full description as plain text, and optionally as HTML.                                                          |
-| `sourceUrl`, `scrapedAt`                                                   | The input URL that produced the job, and the scrape timestamp.                                                   |
-| `isNew`                                                                    | Added only in monitor mode.                                                                                      |
+| Field                                                                      | Description                                                                                                                                                       |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ats`                                                                      | Source system: `workday`, `greenhouse`, `lever`, `ashby`, `smartrecruiters` or `workable`.                                                                        |
+| `company`, `companySlug`                                                   | Company name and the board identifier. Lever and Ashby feeds don't include a display name, so the slug is used.                                                   |
+| `jobId`, `requisitionId`                                                   | Job ID and requisition number, when available.                                                                                                                    |
+| `title`                                                                    | Job title.                                                                                                                                                        |
+| `department`, `team`                                                       | Department and team.                                                                                                                                              |
+| `location`, `locations`                                                    | Primary location and all listed locations.                                                                                                                        |
+| `country`                                                                  | Country (ISO code or name, depending on the ATS).                                                                                                                 |
+| `workplaceType`, `isRemote`                                                | `remote`, `hybrid` or `onsite`, plus the ATS remote flag. That flag can be true for hybrid roles. **Remote jobs only** follows the workplace type when it is set. |
+| `employmentType`                                                           | For example Full-time or Part-time.                                                                                                                               |
+| `postedAt`, `postedAtIsApproximate`                                        | ISO 8601 posting date. The flag is `true` when only a relative Workday date ("Posted 3 Days Ago") was available.                                                  |
+| `updatedAt`                                                                | Last-updated date (Greenhouse).                                                                                                                                   |
+| `salaryMin`, `salaryMax`, `salaryCurrency`, `salaryInterval`, `salaryText` | Salary range, when published.                                                                                                                                     |
+| `jobUrl`, `applyUrl`                                                       | Public job page and application link.                                                                                                                             |
+| `description`, `descriptionHtml`                                           | Full description as plain text, and optionally as HTML.                                                                                                           |
+| `sourceUrl`, `scrapedAt`                                                   | The input URL that produced the job, and the scrape timestamp.                                                                                                    |
+| `isNew`                                                                    | Added only in monitor mode.                                                                                                                                       |
 
 A per-site **RUN_SUMMARY** (status, job counts, skipped already-seen jobs, errors) is saved in the run's key-value store.
 

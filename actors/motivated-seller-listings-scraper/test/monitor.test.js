@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { diffListing, mergeState, historyToOutput } from '../src/monitor.js';
+import {
+    diffListing,
+    mergeState,
+    historyToOutput,
+    monitorDecision,
+    trackMonitorListing,
+    shouldPersistMonitorState,
+} from '../src/monitor.js';
 
 const T1 = '2026-12-01T00:00:00.000Z';
 const T2 = '2026-12-08T00:00:00.000Z';
@@ -39,6 +46,46 @@ test('history is capped at 20 points', () => {
     let e = [100, T1, []];
     for (let i = 0; i < 30; i++) e = diffListing(e, 100 - i - 1, T2).entry;
     assert.equal(e[2].length, 20);
+});
+
+test('monitor decisions: filters and caps are not remembered, returned listings are', () => {
+    const prev = [200000, T1, [[T1, 200000]]];
+    const same = diffListing(prev, 200000, T2);
+    const cut = diffListing(prev, 180000, T2);
+    const fresh = diffListing(undefined, 90000, T2);
+
+    assert.deepEqual(monitorDecision({ diff: fresh, reject: 'score', overCap: false }), { emit: false, mode: 'keep' });
+    assert.deepEqual(monitorDecision({ diff: fresh, reject: null, overCap: false }), { emit: true, mode: 'update' });
+    assert.deepEqual(monitorDecision({ diff: fresh, reject: null, overCap: true }), { emit: false, mode: 'keep' });
+    assert.deepEqual(monitorDecision({ diff: same, reject: null, overCap: true }), { emit: false, mode: 'update' });
+    assert.deepEqual(monitorDecision({ diff: cut, reject: null, overCap: false }), { emit: true, mode: 'update' });
+    assert.deepEqual(monitorDecision({ diff: cut, reject: 'score', overCap: false }), { emit: false, mode: 'keep' });
+    assert.deepEqual(monitorDecision({ diff: null, reject: null, overCap: true }), { emit: false, mode: 'keep' });
+});
+
+test('trackMonitorListing leaves unseen listings out and keeps an old snapshot on skip', () => {
+    const updates = {};
+    const prev = {};
+    trackMonitorListing(updates, prev, 'new-skip', [90000, T2, []], 'keep');
+    assert.deepEqual(updates, {});
+
+    prev.seen = [200000, T1, [[T1, 200000]]];
+    updates.seen = ['tentative new price'];
+    trackMonitorListing(updates, prev, 'seen', [180000, T1, []], 'keep');
+    assert.deepEqual(updates.seen, prev.seen);
+
+    const next = diffListing(prev.seen, 180000, T2).entry;
+    trackMonitorListing(updates, prev, 'seen', next, 'update');
+    assert.equal(updates.seen, next);
+    trackMonitorListing(updates, null, 'seen', next, 'update');
+    assert.equal(Object.keys(updates).length, 1);
+});
+
+test('monitor state is saved when a cap stops the run, and not for a location that never started', () => {
+    assert.equal(shouldPersistMonitorState('ok'), true);
+    assert.equal(shouldPersistMonitorState('failed'), true);
+    assert.equal(shouldPersistMonitorState('not-started'), false);
+    assert.equal(shouldPersistMonitorState('invalid'), false);
 });
 
 test('mergeState: updates win and the size cap is enforced', () => {
